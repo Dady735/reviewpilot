@@ -200,8 +200,9 @@
       "lang": "en",
       "text": "Had to wait 45 minutes past my appointment time. The treatment itself was fine.",
       "time": 1797231952776,
-      "status": "pending",
-      "draft": null
+      "status": "posted",
+      "draft": null,
+      "postedAt": 1797260764465
     },
     {
       "id": "r1797257152776d",
@@ -283,6 +284,12 @@
   ],
   "posted": [
     {
+      "reviewId": "r1797257152776c",
+      "at": 1797260764465,
+      "author": "Kamran Ali",
+      "stars": 2
+    },
+    {
       "reviewId": "r1797257154420d",
       "at": 1797260762760,
       "author": "Nida Sheikh",
@@ -303,7 +310,7 @@
   ],
   "referrals": [],
   "usage": {
-    "replies": 15,
+    "replies": 16,
     "limit": 50
   }
 }
