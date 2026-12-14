@@ -132,9 +132,8 @@
       "lang": "en",
       "text": "Great haircut and friendly atmosphere. Parking was a bit difficult though.",
       "time": 1797246354420,
-      "status": "posted",
-      "draft": "Hi Ayesha, thank you so much for the 4-star review!\n\nWe are delighted to hear that the styling turned out exactly as you wanted. Your kind words mean a great deal to our whole team.\n\nWe look forward to welcoming you back to Gulberg Hair Studio soon.",
-      "postedAt": 1797260761831
+      "status": "pending",
+      "draft": "Hi Ayesha, thank you so much for the 4-star review!\n\nWe are delighted to hear that the styling turned out exactly as you wanted. Your kind words mean a great deal to our whole team.\n\nWe look forward to welcoming you back to Gulberg Hair Studio soon."
     },
     {
       "id": "r1797257154420c",
@@ -155,8 +154,9 @@
       "lang": "en",
       "text": "My smile has completely transformed. Best orthodontist in Islamabad!",
       "time": 1797213954420,
-      "status": "pending",
-      "draft": null
+      "status": "posted",
+      "draft": null,
+      "postedAt": 1797260762760
     },
     {
       "id": "r1797257154420e",
@@ -283,10 +283,10 @@
   ],
   "posted": [
     {
-      "reviewId": "r1797257154420b",
-      "at": 1797260761831,
-      "author": "Ayesha Malik",
-      "stars": 4
+      "reviewId": "r1797257154420d",
+      "at": 1797260762760,
+      "author": "Nida Sheikh",
+      "stars": 5
     },
     {
       "reviewId": "r1797257154420a",
