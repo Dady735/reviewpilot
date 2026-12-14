@@ -230,8 +230,9 @@
       "lang": "en",
       "text": "Dr. Ayesha did my filling perfectly. The staff was cooperative and I got my appointment on time. Very happy with the experience.",
       "time": 1797249770418,
-      "status": "pending",
-      "draft": "Hi Ahmed, thank you so much for the 5-star review!\n\nWe are delighted to hear that the treatment went smoothly. Your kind words mean a great deal to our whole team.\n\nWe look forward to welcoming you back to Dr. Ayesha Dental Care soon."
+      "status": "posted",
+      "draft": "Hi Ahmed, thank you so much for the 5-star review!\n\nWe are delighted to hear that the treatment went smoothly. Your kind words mean a great deal to our whole team.\n\nWe look forward to welcoming you back to Dr. Ayesha Dental Care soon.",
+      "postedAt": 1797260751384
     },
     {
       "id": "r2",
@@ -278,10 +279,17 @@
       "draft": "Thank you for your feedback Usman. We have simplified our billing and a receipt is now sent automatically by SMS."
     }
   ],
-  "posted": [],
+  "posted": [
+    {
+      "reviewId": "r1",
+      "at": 1797260751384,
+      "author": "Ahmed Raza",
+      "stars": 5
+    }
+  ],
   "referrals": [],
   "usage": {
-    "replies": 12,
+    "replies": 13,
     "limit": 50
   }
 }
