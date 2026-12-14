@@ -68,6 +68,61 @@
   ],
   "reviews": [
     {
+      "id": "r1797256953390a",
+      "customerId": "c1",
+      "author": "Hassan Javed",
+      "stars": 5,
+      "lang": "en",
+      "text": "Excellent service, very professional staff. The doctor explained everything clearly.",
+      "time": 1797253353390,
+      "status": "pending",
+      "draft": null
+    },
+    {
+      "id": "r1797256953390b",
+      "customerId": "c2",
+      "author": "Ayesha Malik",
+      "stars": 4,
+      "lang": "en",
+      "text": "Great haircut and friendly atmosphere. Parking was a bit difficult though.",
+      "time": 1797246153390,
+      "status": "pending",
+      "draft": null
+    },
+    {
+      "id": "r1797256953390c",
+      "customerId": "c3",
+      "author": "Kamran Ali",
+      "stars": 2,
+      "lang": "en",
+      "text": "Had to wait 45 minutes past my appointment time. The treatment itself was fine.",
+      "time": 1797231753390,
+      "status": "pending",
+      "draft": null
+    },
+    {
+      "id": "r1797256953390d",
+      "customerId": "c4",
+      "author": "Nida Sheikh",
+      "stars": 5,
+      "lang": "en",
+      "text": "My smile has completely transformed. Best orthodontist in Islamabad!",
+      "time": 1797213753390,
+      "status": "pending",
+      "draft": null
+    },
+    {
+      "id": "r1797256953391e",
+      "customerId": "c1",
+      "author": "Tariq Mehmood",
+      "stars": 3,
+      "lang": "en",
+      "text": "Average experience. Clean place but the reception could be more organized.",
+      "time": 1797184953390,
+      "status": "pending",
+      "draft": null
+    },
+    {
       "id": "r1",
       "customerId": "c1",
       "author": "Ahmed Raza",
