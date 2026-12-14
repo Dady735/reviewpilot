@@ -87,8 +87,9 @@
       "lang": "en",
       "text": "Worst experience. The receptionist was rude and my appointment was cancelled without any notice. Waste of money.",
       "time": 1797219563937,
-      "status": "pending",
-      "draft": null
+      "status": "posted",
+      "draft": null,
+      "postedAt": 1797252146220
     },
     {
       "id": "r4",
@@ -113,10 +114,17 @@
       "draft": "Thank you for your feedback Usman. We have simplified our billing and a receipt is now sent automatically by SMS."
     }
   ],
-  "posted": [],
+  "posted": [
+    {
+      "reviewId": "r3",
+      "at": 1797252146220,
+      "author": "Bilal Hussain",
+      "stars": 1
+    }
+  ],
   "referrals": [],
   "usage": {
-    "replies": 12,
+    "replies": 13,
     "limit": 50
   }
 }
