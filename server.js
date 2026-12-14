@@ -309,7 +309,13 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`ReviewPilot running on http://0.0.0.0:${PORT}`);
-  console.log(`GitHub storage: ${USER}/${REPO} (${TOKEN ? 'token OK' : 'NO TOKEN'})`);
-});
+/* Vercel serverless: export the http server as the handler.
+   Local dev: run directly and listen on PORT. */
+module.exports = server;
+
+if (require.main === module) {
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`ReviewPilot running on http://0.0.0.0:${PORT}`);
+    console.log(`GitHub storage: ${USER}/${REPO} (${TOKEN ? 'token OK' : 'NO TOKEN'})`);
+  });
+}

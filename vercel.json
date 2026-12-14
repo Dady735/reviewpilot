@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "name": "reviewpilot",
+  "regions": ["sin1"],
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/api/index.js" }
+  ]
+}
