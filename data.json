@@ -1,6 +1,6 @@
 {
   "settings": {
-    "autoApprove": false,
+    "autoApprove": true,
     "language": "en",
     "onboardingDone": true
   },
