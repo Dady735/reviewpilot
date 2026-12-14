@@ -120,8 +120,9 @@
       "lang": "en",
       "text": "Excellent service, very professional staff. The doctor explained everything clearly.",
       "time": 1797253554420,
-      "status": "pending",
-      "draft": "Hi Hassan, thank you so much for the 5-star review!\n\nWe are delighted to hear that our team took good care of you. Your kind words mean a great deal to our whole team.\n\nWe look forward to welcoming you back to Dr. Ayesha Dental Care soon."
+      "status": "posted",
+      "draft": "Hi Hassan, thank you so much for the 5-star review!\n\nWe are delighted to hear that our team took good care of you. Your kind words mean a great deal to our whole team.\n\nWe look forward to welcoming you back to Dr. Ayesha Dental Care soon.",
+      "postedAt": 1797260757610
     },
     {
       "id": "r1797257154420b",
@@ -281,6 +282,12 @@
   ],
   "posted": [
     {
+      "reviewId": "r1797257154420a",
+      "at": 1797260757610,
+      "author": "Hassan Javed",
+      "stars": 5
+    },
+    {
       "reviewId": "r1797257152776a",
       "at": 1797260752297,
       "author": "Hassan Javed",
@@ -289,7 +296,7 @@
   ],
   "referrals": [],
   "usage": {
-    "replies": 13,
+    "replies": 14,
     "limit": 50
   }
 }
