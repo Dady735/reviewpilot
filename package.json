@@ -1,0 +1,13 @@
+{
+  "name": "reviewpilot",
+  "version": "1.0.0",
+  "description": "AI Google Review Manager — SaaS that drafts and posts review replies",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

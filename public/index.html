@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReviewPilot — AI Review Manager</title>
+<style>
+  :root{
+    --bg:#0f1117; --panel:#171a23; --panel2:#1e2230; --line:#262b3a;
+    --txt:#e6e9f2; --mut:#8b93a7; --green:#3ddc84; --green-d:#1f9d5c;
+    --amber:#f5b544; --red:#ff5c5c; --blue:#5b8cff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  body{background:var(--bg);color:var(--txt);min-height:100vh;display:flex}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+
+  /* Sidebar */
+  .side{width:236px;background:var(--panel);border-right:1px solid var(--line);padding:22px 16px;flex-shrink:0;position:sticky;top:0;height:100vh}
+  .logo{font-size:21px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:9px}
+  .logo .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--green),#1a8f5a);display:flex;align-items:center;justify-content:center;font-size:15px}
+  .logo span{color:var(--green)}
+  .tag{font-size:11.5px;color:var(--mut);margin:6px 0 26px 39px}
+  .menu a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;color:#b6bdcd;font-size:13.5px;margin-bottom:4px;transition:.15s}
+  .menu a .ico{width:18px;text-align:center;opacity:.85}
+  .menu a.on{background:var(--panel2);color:#fff;font-weight:600}
+  .menu a.on .ico{opacity:1}
+  .menu a:hover:not(.on){background:#1b1f2b}
+  .side-foot{margin-top:26px;padding:12px;background:var(--panel2);border-radius:10px;border:1px solid var(--line)}
+  .side-foot b{font-size:12.5px;display:block;margin-bottom:3px}
+  .side-foot small{font-size:11px;color:var(--mut);line-height:1.45;display:block}
+
+  /* Main */
+  .main{flex:1;padding:26px 30px 60px;overflow-y:auto}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px;flex-wrap:wrap}
+  .topbar h1{font-size:23px;letter-spacing:-.3px}
+  .topbar .sub{font-size:12.5px;color:var(--mut);margin-top:3px}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:5px 11px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);color:var(--mut)}
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .pill.warn .dot{background:var(--amber)}
+
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:13px;margin-bottom:24px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px 18px}
+  .stat .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+  .stat .v{font-size:26px;font-weight:800;margin-top:6px;letter-spacing:-.5px}
+  .stat .d{font-size:11.5px;color:var(--green);margin-top:4px}
+  .stat .d.down{color:var(--red)}
+
+  /* Tabs */
+  .tabs{display:flex;gap:6px;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:0}
+  .tab{padding:9px 15px;font-size:13.5px;color:var(--mut);border:1px solid transparent;border-bottom:none;border-radius:9px 9px 0 0;cursor:pointer;background:none}
+  .tab.on{color:#fff;background:var(--panel);border-color:var(--line);font-weight:600;margin-bottom:-1px}
+  .tab .n{font-size:11px;background:var(--panel2);border-radius:10px;padding:1px 7px;margin-left:6px;color:var(--mut)}
+  .tab.on .n{background:var(--green);color:#08130d}
+
+  /* Review cards */
+  .review{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;transition:.2s}
+  .review:hover{border-color:#313850}
+  .review.neg{border-left:3px solid var(--red)}
+  .review.mid{border-left:3px solid var(--amber)}
+  .review.pos{border-left:3px solid var(--green)}
+  .rhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap}
+  .who{display:flex;align-items:center;gap:11px}
+  .avatar{width:40px;height:40px;border-radius:50%;background:#242a3d;color:#9fb3ff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+  .who b{font-size:14px;display:block}
+  .who small{color:var(--mut);font-size:12px}
+  .stars{color:var(--amber);font-size:14px;letter-spacing:1px;white-space:nowrap}
+  .stars .off{color:#3a4054}
+  .badge{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:700;white-space:nowrap}
+  .badge.pending{background:#2a2413;color:var(--amber);border:1px solid #4a3c17}
+  .badge.posted{background:#0f2a1c;color:var(--green);border:1px solid #1d4a32}
+  .badge.ignored{background:#2a1a1a;color:#c98b8b;border:1px solid #4a2626}
+  .rtext{color:#c3c9d9;font-size:14px;line-height:1.6;margin-bottom:13px}
+
+  .draft{background:var(--panel2);border-left:3px solid var(--green);padding:13px 15px;border-radius:9px;font-size:13.8px;color:#dbe2f0;line-height:1.62;margin-bottom:13px;white-space:pre-line}
+  .draft .lbl{color:var(--green);font-size:11px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;display:block;margin-bottom:6px}
+  .draft.empty{border-left-color:var(--mut);color:var(--mut);font-style:italic}
+
+  .acts{display:flex;gap:9px;flex-wrap:wrap}
+  .acts button{padding:8px 15px;border-radius:9px;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--panel2);color:#c9d0e0;transition:.15s}
+  .acts button:hover{border-color:#3b4358;background:#242a3a}
+  .acts .primary{background:var(--green);border-color:var(--green);color:#08130d}
+  .acts .primary:hover{background:#35c876;border-color:#35c876}
+  .acts .danger{color:#ff9c9c}
+  .acts button:disabled{opacity:.5;cursor:not-allowed}
+
+  .empty{text-align:center;padding:60px 20px;color:var(--mut)}
+  .empty .big{font-size:40px;margin-bottom:10px}
+  .empty h3{color:var(--txt);font-size:16px;margin-bottom:6px}
+
+  /* Customers table */
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+  th,td{padding:12px 14px;text-align:left;font-size:13.5px;border-bottom:1px solid var(--line)}
+  th{background:var(--panel2);color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#1b1f2b}
+  .plan{font-size:11px;padding:3px 9px;border-radius:12px;font-weight:700}
+  .plan.Pro{background:#12263a;color:#7fb3ff}
+  .plan.Starter{background:#122a1c;color:var(--green)}
+  .rate{color:var(--amber);font-weight:700}
+
+  /* Settings */
+  .setcard{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:20px;margin-bottom:14px}
+  .setcard h3{font-size:15px;margin-bottom:5px}
+  .setcard p{font-size:12.5px;color:var(--mut);margin-bottom:14px;line-height:1.5}
+  .switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer}
+  .switch .track{width:44px;height:24px;border-radius:20px;background:#333a4e;position:relative;transition:.2s}
+  .switch .knob{width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:.2s}
+  .switch.on .track{background:var(--green)}
+  .switch.on .knob{left:23px}
+  select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit}
+
+  .toast{position:fixed;bottom:24px;right:24px;background:#0f2a1c;color:var(--green);border:1px solid #1d4a32;padding:13px 18px;border-radius:11px;font-size:13.5px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:50}
+  .toast.show{opacity:1;transform:none}
+  .loading{color:var(--mut);text-align:center;padding:50px;font-size:14px}
+
+  @media(max-width:820px){.side{display:none}.main{padding:18px}}
+</style>
+</head>
+<body>
+
+<aside class="side">
+  <div class="logo"><span class="mark">✈</span>Review<span>Pilot</span></div>
+  <div class="tag">AI Google Review Manager</div>
+  <nav class="menu">
+    <a href="#" data-view="inbox" class="on"><span class="ico">📥</span> Reviews Inbox</a>
+    <a href="#" data-view="customers"><span class="ico">👥</span> Customers</a>
+    <a href="#" data-view="settings"><span class="ico">⚙️</span> Settings</a>
+  </nav>
+  <div class="side-foot">
+    <b>🚀 Free Plan</b>
+    <small>1 location · 5 replies/mo.<br>Upgrade to Pro for unlimited.</small>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h1 id="viewTitle">Reviews Inbox</h1>
+      <div class="sub" id="viewSub">New reviews waiting for a reply</div>
+    </div>
+    <div style="display:flex;gap:9px;align-items:center">
+      <span class="pill"><span class="dot"></span> Live · GitHub API</span>
+      <button class="pill" id="refreshBtn" style="cursor:pointer;background:var(--panel2);border:1px solid var(--line);color:var(--txt);font-size:12px">↻ Refresh</button>
+    </div>
+  </div>
+
+  <div id="stats" class="stats"></div>
+  <div id="tabs" class="tabs"></div>
+  <div id="content"><div class="loading">Loading from GitHub…</div></div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let DATA = null;
+let VIEW = 'inbox';
+let FILTER = 'pending';
+
+const $ = (s) => document.querySelector(s);
+const content = $('#content'), stats = $('#stats'), tabs = $('#tabs');
+
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._x); t._x = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+async function api(path, body){
+  const r = await fetch('/api' + path, { method: body ? 'POST' : 'GET', headers:{'Content-Type':'application/json'}, body: body ? JSON.stringify(body) : undefined });
+  return r.json();
+}
+async function load(){
+  const r = await api('/state');
+  if (!r.ok) { content.innerHTML = '<div class="empty"><div class="big">⚠️</div><h3>GitHub API error</h3><p style="font-size:13px">' + (r.error||'') + '</p></div>'; return; }
+  DATA = r.data; render();
+}
+
+/* ---------- render ---------- */
+function render(){
+  renderStats(); renderTabs(); renderContent();
+}
+function renderStats(){
+  const total = DATA.reviews.length;
+  const pending = DATA.reviews.filter(r=>r.status==='pending').length;
+  const posted = DATA.reviews.filter(r=>r.status==='posted').length;
+  const neg = DATA.reviews.filter(r=>r.status==='pending' && r.stars<=2).length;
+  stats.innerHTML = `
+    <div class="stat"><div class="k">Pending</div><div class="v">${pending}</div><div class="d ${neg?'down':''}">${neg? neg+' negative': 'all clear'}</div></div>
+    <div class="stat"><div class="k">Posted</div><div class="v">${posted}</div><div class="d">${total?Math.round(posted/total*100):0}% reply rate</div></div>
+    <div class="stat"><div class="k">Customers</div><div class="v">${DATA.customers.length}</div><div class="d">active accounts</div></div>
+    <div class="stat"><div class="k">Avg Rating</div><div class="v">${avg()}</div><div class="d">across locations</div></div>`;
+}
+function avg(){
+  if(!DATA.reviews.length) return '—';
+  return (DATA.reviews.reduce((a,r)=>a+r.stars,0)/DATA.reviews.length).toFixed(1);
+}
+function renderTabs(){
+  if (VIEW !== 'inbox'){ tabs.innerHTML=''; return; }
+  const c = (f) => DATA.reviews.filter(r=>r.status===f).length;
+  tabs.innerHTML = `
+    <button class="tab ${FILTER==='pending'?'on':''}" data-f="pending">Pending<span class="n">${c('pending')}</span></button>
+    <button class="tab ${FILTER==='posted'?'on':''}" data-f="posted">Posted<span class="n">${c('posted')}</span></button>
+    <button class="tab ${FILTER==='ignored'?'on':''}" data-f="ignored">Ignored<span class="n">${c('ignored')}</span></button>`;
+  tabs.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{ FILTER=t.dataset.f; renderTabs(); renderContent(); });
+}
+function renderContent(){
+  if (VIEW==='inbox') return renderInbox();
+  if (VIEW==='customers') return renderCustomers();
+  if (VIEW==='settings') return renderSettings();
+}
+function stars(s){
+  return '★'.repeat(s) + '<span class="off">' + '★'.repeat(5-s) + '</span>';
+}
+function renderInbox(){
+  $('#viewTitle').textContent = 'Reviews Inbox';
+  $('#viewSub').textContent = 'AI drafts replies in your voice — you approve with one click';
+  const list = DATA.reviews.filter(r=>r.status===FILTER);
+  if (!list.length){ content.innerHTML = '<div class="empty"><div class="big">🎉</div><h3>All caught up!</h3><p style="font-size:13px">No '+FILTER+' reviews right now.</p></div>'; return; }
+  content.innerHTML = list.map(r=>{
+    const cust = DATA.customers.find(c=>c.id===r.customerId) || {};
+    const cls = r.stars<=2?'neg':r.stars===3?'mid':'pos';
+    const badge = r.status==='pending' ? '<span class="badge pending">Pending</span>'
+      : r.status==='posted' ? '<span class="badge posted">✓ Posted</span>'
+      : '<span class="badge ignored">Ignored</span>';
+    const draft = r.draft
+      ? '<div class="draft"><span class="lbl">✍️ AI Draft Reply</span>'+esc(r.draft)+'</div>'
+      : '<div class="draft empty">No draft yet — click "Generate Reply"</div>';
+    const actions = r.status==='pending'
+      ? `<button class="primary" data-act="approve" data-id="${r.id}">✓ Approve & Post</button>
+         <button data-act="generate" data-id="${r.id}">${r.draft?'↻ Regenerate':'✍️ Generate Reply'}</button>
+         <button class="danger" data-act="ignore" data-id="${r.id}">Ignore</button>`
+      : r.status==='posted'
+      ? `<button data-act="generate" data-id="${r.id}">↻ Regenerate</button>`
+      : `<button class="primary" data-act="approve" data-id="${r.id}">✓ Approve & Post</button>`;
+    return `<div class="review ${cls}">
+      <div class="rhead">
+        <div class="who"><div class="avatar">${initials(r.author)}</div>
+          <div><b>${esc(r.author)}</b><small>${esc(cust.name||'Unknown')} · ${timeAgo(r.time)}</small></div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center"><div class="stars">${stars(r.stars)}</div>${badge}</div>
+      </div>
+      <div class="rtext">“${esc(r.text)}”</div>
+      ${draft}
+      <div class="acts">${actions}</div>
+    </div>`;
+  }).join('');
+  content.querySelectorAll('button[data-act]').forEach(b=>b.onclick=()=>doAction(b.dataset.act, b.dataset.id, b));
+}
+function renderCustomers(){
+  $('#viewTitle').textContent = 'Customers';
+  $('#viewSub').textContent = 'Businesses using ReviewPilot';
+  content.innerHTML = `<table><thead><tr><th>Business</th><th>City</th><th>Type</th><th>Plan</th><th>Rating</th><th>Reviews</th><th>Joined</th></tr></thead>
+    <tbody>${DATA.customers.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.city)}</td><td>${esc(c.type)}</td><td><span class="plan ${c.plan}">${c.plan}</span></td><td class="rate">★ ${c.rating}</td><td>${c.reviews}</td><td>${c.joined}</td></tr>`).join('')}</tbody></table>`;
+}
+function renderSettings(){
+  $('#viewTitle').textContent = 'Settings';
+  $('#viewSub').textContent = 'Control how ReviewPilot behaves';
+  content.innerHTML = `
+    <div class="setcard">
+      <h3>Auto-approve replies</h3>
+      <p>When on, 5★ and 4★ reviews are posted automatically. Negative and 3★ reviews always wait for you.</p>
+      <div class="switch ${DATA.settings.autoApprove?'on':''}" id="swAuto"><div class="track"><div class="knob"></div></div><span style="font-size:13px">${DATA.settings.autoApprove?'On':'Off'}</span></div>
+    </div>
+    <div class="setcard">
+      <h3>Reply language</h3>
+      <p>The language AI drafts replies in.</p>
+      <select id="langSel">
+        <option value="en" ${DATA.settings.language==='en'?'selected':''}>English</option>
+        <option value="ur" ${DATA.settings.language==='ur'?'selected':''}>Urdu (Roman)</option>
+      </select>
+    </div>
+    <div class="setcard">
+      <h3>Demo data</h3>
+      <p>Add 5 fresh sample reviews to the inbox so you can test the flow.</p>
+      <button class="primary" style="padding:9px 16px;border-radius:9px;border:none;background:var(--green);color:#08130d;font-weight:700;font-size:13px" id="seedBtn">＋ Add Sample Reviews</button>
+    </div>`;
+  $('#swAuto').onclick = async () => {
+    const next = !DATA.settings.autoApprove;
+    const r = await api('/settings', { autoApprove: next });
+    if (r.ok){ DATA.settings = r.settings; renderSettings(); toast(next?'Auto-approve ON':'Auto-approve OFF'); }
+  };
+  $('#langSel').onchange = async (e) => {
+    const r = await api('/settings', { language: e.target.value });
+    if (r.ok){ DATA.settings = r.settings; toast('Language saved'); }
+  };
+  $('#seedBtn').onclick = async () => {
+    const r = await api('/seed', {});
+    if (r.ok){ toast('5 sample reviews added'); await load(); }
+  };
+}
+
+/* ---------- actions ---------- */
+async function doAction(act, id, btn){
+  btn.disabled = true;
+  const r = await api('/' + act, { reviewId: id });
+  btn.disabled = false;
+  if (!r.ok){ toast('Error: ' + (r.error||'failed')); return; }
+  if (act==='generate'){ toast('AI draft ready ✍️'); await load(); }
+  if (act==='approve'){ toast('✓ Posted to Google'); await load(); }
+  if (act==='ignore'){ toast('Review ignored'); await load(); }
+}
+
+/* ---------- helpers ---------- */
+function esc(s){ return String(s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function initials(n){ return (n||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+function timeAgo(t){
+  const d = Date.now()-t, h = Math.floor(d/3600000);
+  if (h<1) return Math.max(1,Math.floor(d/60000))+'m ago';
+  if (h<24) return h+'h ago';
+  return Math.floor(h/24)+'d ago';
+}
+
+/* nav */
+document.querySelectorAll('.menu a').forEach(a=>a.onclick=()=>{
+  document.querySelectorAll('.menu a').forEach(x=>x.classList.remove('on'));
+  a.classList.add('on'); VIEW = a.dataset.view; render();
+});
+$('#refreshBtn').onclick = load;
+load();
+</script>
+</body>
+</html>
