@@ -54,6 +54,16 @@
       "rating": 0,
       "reviews": 0,
       "joined": "2026-12-14"
+    },
+    {
+      "id": "c1797256950557",
+      "name": "Live Test Clinic",
+      "city": "Hyderabad",
+      "type": "Clinic",
+      "plan": "Free",
+      "rating": 0,
+      "reviews": 0,
+      "joined": "2026-12-14"
     }
   ],
   "reviews": [
