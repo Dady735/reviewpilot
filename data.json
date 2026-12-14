@@ -1,0 +1,112 @@
+{
+  "settings": {
+    "autoApprove": false,
+    "language": "en",
+    "onboardingDone": false
+  },
+  "customers": [
+    {
+      "id": "c1",
+      "name": "Dr. Ayesha Dental Care",
+      "city": "Hyderabad, Sindh",
+      "type": "Dental Clinic",
+      "plan": "Pro",
+      "rating": 4.7,
+      "reviews": 128,
+      "joined": "2026-11-02"
+    },
+    {
+      "id": "c2",
+      "name": "Gulberg Hair Studio",
+      "city": "Lahore",
+      "type": "Salon",
+      "plan": "Starter",
+      "rating": 4.5,
+      "reviews": 86,
+      "joined": "2026-11-18"
+    },
+    {
+      "id": "c3",
+      "name": "CareWell Physiotherapy",
+      "city": "Karachi",
+      "type": "Clinic",
+      "plan": "Pro",
+      "rating": 4.9,
+      "reviews": 214,
+      "joined": "2026-12-01"
+    },
+    {
+      "id": "c4",
+      "name": "Bright Smile Orthodontics",
+      "city": "Islamabad",
+      "type": "Dental Clinic",
+      "plan": "Starter",
+      "rating": 4.3,
+      "reviews": 41,
+      "joined": "2026-12-08"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "r1",
+      "customerId": "c1",
+      "author": "Ahmed Raza",
+      "stars": 5,
+      "lang": "en",
+      "text": "Dr. Ayesha did my filling perfectly. The staff was cooperative and I got my appointment on time. Very happy with the experience.",
+      "time": 1797244763937,
+      "status": "pending",
+      "draft": null
+    },
+    {
+      "id": "r2",
+      "customerId": "c1",
+      "author": "Sana Khan",
+      "stars": 4,
+      "lang": "en",
+      "text": "Doctor is good but the waiting time was 30 minutes longer than expected. Everything else was fine.",
+      "time": 1797233963937,
+      "status": "pending",
+      "draft": null
+    },
+    {
+      "id": "r3",
+      "customerId": "c3",
+      "author": "Bilal Hussain",
+      "stars": 1,
+      "lang": "en",
+      "text": "Worst experience. The receptionist was rude and my appointment was cancelled without any notice. Waste of money.",
+      "time": 1797219563937,
+      "status": "pending",
+      "draft": null
+    },
+    {
+      "id": "r4",
+      "customerId": "c2",
+      "author": "Fatima Noor",
+      "stars": 5,
+      "lang": "en",
+      "text": "Best salon in Lahore! My stylist understood exactly what I wanted. The keratin treatment lasted 3 months.",
+      "time": 1797201563937,
+      "status": "posted",
+      "draft": "Thank you so much Fatima! We are thrilled the keratin treatment worked so well for you. See you at your next visit."
+    },
+    {
+      "id": "r5",
+      "customerId": "c4",
+      "author": "Usman Tariq",
+      "stars": 3,
+      "lang": "en",
+      "text": "Treatment was okay, but the billing process was confusing. Had to ask twice for the receipt.",
+      "time": 1797158363937,
+      "status": "posted",
+      "draft": "Thank you for your feedback Usman. We have simplified our billing and a receipt is now sent automatically by SMS."
+    }
+  ],
+  "posted": [],
+  "referrals": [],
+  "usage": {
+    "replies": 12,
+    "limit": 50
+  }
+}
