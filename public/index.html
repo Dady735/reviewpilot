@@ -5,318 +5,1022 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ReviewPilot — AI Review Manager</title>
 <style>
-  :root{
-    --bg:#0f1117; --panel:#171a23; --panel2:#1e2230; --line:#262b3a;
-    --txt:#e6e9f2; --mut:#8b93a7; --green:#3ddc84; --green-d:#1f9d5c;
-    --amber:#f5b544; --red:#ff5c5c; --blue:#5b8cff;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-  body{background:var(--bg);color:var(--txt);min-height:100vh;display:flex}
-  a{color:inherit;text-decoration:none}
-  button{font-family:inherit;cursor:pointer}
+:root{
+  --bg:#0f1117;--panel:#171a23;--panel2:#1e2230;--panel3:#242a3a;--line:#262b3a;--line2:#313850;
+  --txt:#e6e9f2;--mut:#8b93a7;--mut2:#6b7280;
+  --green:#3ddc84;--green-d:#1f9d5c;--amber:#f5b544;--red:#ff5c5c;--blue:#5b8cff;--purple:#a78bfa;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{background:var(--bg);color:var(--txt);min-height:100vh;display:flex}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#2b3245;border-radius:8px}
 
-  /* Sidebar */
-  .side{width:236px;background:var(--panel);border-right:1px solid var(--line);padding:22px 16px;flex-shrink:0;position:sticky;top:0;height:100vh}
-  .logo{font-size:21px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:9px}
-  .logo .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--green),#1a8f5a);display:flex;align-items:center;justify-content:center;font-size:15px}
-  .logo span{color:var(--green)}
-  .tag{font-size:11.5px;color:var(--mut);margin:6px 0 26px 39px}
-  .menu a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;color:#b6bdcd;font-size:13.5px;margin-bottom:4px;transition:.15s}
-  .menu a .ico{width:18px;text-align:center;opacity:.85}
-  .menu a.on{background:var(--panel2);color:#fff;font-weight:600}
-  .menu a.on .ico{opacity:1}
-  .menu a:hover:not(.on){background:#1b1f2b}
-  .side-foot{margin-top:26px;padding:12px;background:var(--panel2);border-radius:10px;border:1px solid var(--line)}
-  .side-foot b{font-size:12.5px;display:block;margin-bottom:3px}
-  .side-foot small{font-size:11px;color:var(--mut);line-height:1.45;display:block}
+/* ---------- Sidebar (Feature 4) ---------- */
+.side{width:240px;background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;flex-shrink:0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.logo{font-size:21px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:9px;padding:0 6px}
+.logo .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--green),#1a8f5a);display:flex;align-items:center;justify-content:center;font-size:15px;color:#06251a}
+.logo span{color:var(--green)}
+.tag{font-size:11.5px;color:var(--mut);margin:5px 0 22px 45px}
+.menu{display:flex;flex-direction:column;gap:3px}
+.menu a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;color:#b6bdcd;font-size:13.5px;transition:.15s;position:relative}
+.menu a .ico{width:18px;text-align:center;opacity:.85}
+.menu a.on{background:var(--panel2);color:#fff;font-weight:600}
+.menu a.on::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--green)}
+.menu a:hover:not(.on){background:#1b1f2b}
+.menu .sec{font-size:10.5px;color:var(--mut2);text-transform:uppercase;letter-spacing:.7px;padding:14px 12px 6px}
+.side-foot{margin-top:auto;padding:14px;background:var(--panel2);border-radius:12px;border:1px solid var(--line)}
+.side-foot .plan-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.side-foot b{font-size:13px}
+.tier{font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:12px;letter-spacing:.4px}
+.tier.Free{background:#2a2413;color:var(--amber);border:1px solid #4a3c17}
+.tier.Starter{background:#12263a;color:#7fb3ff;border:1px solid #1d4a6e}
+.tier.Pro{background:#122a1c;color:var(--green);border:1px solid #1d4a32}
+.meter{height:6px;background:#2b3245;border-radius:6px;overflow:hidden;margin-bottom:6px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#7be3ac);border-radius:6px;transition:width .5s}
+.side-foot small{font-size:11px;color:var(--mut);line-height:1.45;display:block}
+.side-foot .up{font-size:11px;color:var(--green);font-weight:700;display:inline-block;margin-top:7px}
 
-  /* Main */
-  .main{flex:1;padding:26px 30px 60px;overflow-y:auto}
-  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px;flex-wrap:wrap}
-  .topbar h1{font-size:23px;letter-spacing:-.3px}
-  .topbar .sub{font-size:12.5px;color:var(--mut);margin-top:3px}
-  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:5px 11px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);color:var(--mut)}
-  .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
-  .pill.warn .dot{background:var(--amber)}
+/* ---------- Main ---------- */
+.main{flex:1;padding:24px 28px 90px;overflow-y:auto;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px;flex-wrap:wrap}
+.topbar h1{font-size:23px;letter-spacing:-.3px}
+.topbar .sub{font-size:12.5px;color:var(--mut);margin-top:3px}
+.top-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:6px 12px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);color:var(--mut)}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.pill.click{cursor:pointer;color:var(--txt)}
+.pill.click:hover{border-color:var(--line2)}
+kbd{background:var(--panel3);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:10.5px;font-family:ui-monospace,monospace;color:#c9d0e0}
 
-  /* Stats */
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:13px;margin-bottom:24px}
-  .stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px 18px}
-  .stat .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
-  .stat .v{font-size:26px;font-weight:800;margin-top:6px;letter-spacing:-.5px}
-  .stat .d{font-size:11.5px;color:var(--green);margin-top:4px}
-  .stat .d.down{color:var(--red)}
+/* search */
+.search{position:relative}
+.search input{background:var(--panel);border:1px solid var(--line);color:var(--txt);padding:9px 12px 9px 34px;border-radius:10px;font-size:13px;width:230px;font-family:inherit;transition:.15s}
+.search input:focus{outline:none;border-color:var(--green);width:280px}
+.search .si{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.6;font-size:13px}
+.search .clear{position:absolute;right:9px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--mut);font-size:14px;display:none}
+.search.has .clear{display:block}
 
-  /* Tabs */
-  .tabs{display:flex;gap:6px;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:0}
-  .tab{padding:9px 15px;font-size:13.5px;color:var(--mut);border:1px solid transparent;border-bottom:none;border-radius:9px 9px 0 0;cursor:pointer;background:none}
-  .tab.on{color:#fff;background:var(--panel);border-color:var(--line);font-weight:600;margin-bottom:-1px}
-  .tab .n{font-size:11px;background:var(--panel2);border-radius:10px;padding:1px 7px;margin-left:6px;color:var(--mut)}
-  .tab.on .n{background:var(--green);color:#08130d}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px 17px}
+.stat .k{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.stat .v{font-size:25px;font-weight:800;margin-top:5px;letter-spacing:-.5px}
+.stat .d{font-size:11.5px;color:var(--green);margin-top:3px}
+.stat .d.down{color:var(--red)}
 
-  /* Review cards */
-  .review{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;transition:.2s}
-  .review:hover{border-color:#313850}
-  .review.neg{border-left:3px solid var(--red)}
-  .review.mid{border-left:3px solid var(--amber)}
-  .review.pos{border-left:3px solid var(--green)}
-  .rhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap}
-  .who{display:flex;align-items:center;gap:11px}
-  .avatar{width:40px;height:40px;border-radius:50%;background:#242a3d;color:#9fb3ff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
-  .who b{font-size:14px;display:block}
-  .who small{color:var(--mut);font-size:12px}
-  .stars{color:var(--amber);font-size:14px;letter-spacing:1px;white-space:nowrap}
-  .stars .off{color:#3a4054}
-  .badge{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:700;white-space:nowrap}
-  .badge.pending{background:#2a2413;color:var(--amber);border:1px solid #4a3c17}
-  .badge.posted{background:#0f2a1c;color:var(--green);border:1px solid #1d4a32}
-  .badge.ignored{background:#2a1a1a;color:#c98b8b;border:1px solid #4a2626}
-  .rtext{color:#c3c9d9;font-size:14px;line-height:1.6;margin-bottom:13px}
+/* tabs + filters */
+.tabs{display:flex;gap:6px;margin-bottom:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{padding:9px 15px;font-size:13.5px;color:var(--mut);border:1px solid transparent;border-bottom:none;border-radius:9px 9px 0 0;cursor:pointer;background:none}
+.tab.on{color:#fff;background:var(--panel);border-color:var(--line);font-weight:600;margin-bottom:-1px}
+.tab .n{font-size:11px;background:var(--panel2);border-radius:10px;padding:1px 7px;margin-left:6px;color:var(--mut)}
+.tab.on .n{background:var(--green);color:#08130d}
+.filters{display:flex;gap:9px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.filters select,.filters .chip{background:var(--panel);border:1px solid var(--line);color:var(--txt);padding:8px 12px;border-radius:9px;font-size:12.5px;font-family:inherit;cursor:pointer}
+.filters select:focus{outline:none;border-color:var(--green)}
+.chip{display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--green);color:#08130d;border-color:var(--green);font-weight:700}
+.filters .spacer{flex:1}
+.filters .count{font-size:12px;color:var(--mut)}
 
-  .draft{background:var(--panel2);border-left:3px solid var(--green);padding:13px 15px;border-radius:9px;font-size:13.8px;color:#dbe2f0;line-height:1.62;margin-bottom:13px;white-space:pre-line}
-  .draft .lbl{color:var(--green);font-size:11px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;display:block;margin-bottom:6px}
-  .draft.empty{border-left-color:var(--mut);color:var(--mut);font-style:italic}
+/* bulk bar (Feature 10) */
+.bulkbar{display:none;align-items:center;gap:12px;background:#12263a;border:1px solid #1d4a6e;border-radius:12px;padding:11px 16px;margin-bottom:14px;flex-wrap:wrap}
+.bulkbar.show{display:flex}
+.bulkbar b{font-size:13.5px}
+.bulkbar .acts{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.bulkbar button{padding:7px 13px;border-radius:8px;font-size:12.5px;font-weight:700;border:1px solid var(--line2);background:var(--panel2);color:#c9d0e0}
+.bulkbar button.p{background:var(--green);border-color:var(--green);color:#08130d}
+.bulkbar button.d{color:#ff9c9c;border-color:#4a2626}
 
-  .acts{display:flex;gap:9px;flex-wrap:wrap}
-  .acts button{padding:8px 15px;border-radius:9px;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--panel2);color:#c9d0e0;transition:.15s}
-  .acts button:hover{border-color:#3b4358;background:#242a3a}
-  .acts .primary{background:var(--green);border-color:var(--green);color:#08130d}
-  .acts .primary:hover{background:#35c876;border-color:#35c876}
-  .acts .danger{color:#ff9c9c}
-  .acts button:disabled{opacity:.5;cursor:not-allowed}
+/* review cards */
+.review{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:13px;transition:.15s;position:relative}
+.review:hover{border-color:var(--line2)}
+.review.neg{border-left:3px solid var(--red)}
+.review.mid{border-left:3px solid var(--amber)}
+.review.pos{border-left:3px solid var(--green)}
+.review.selected{outline:2px solid var(--blue);outline-offset:1px}
+.review .check{position:absolute;top:16px;right:16px;width:18px;height:18px;accent-color:var(--green);cursor:pointer}
+.review .rhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap;padding-right:34px}
+.who{display:flex;align-items:center;gap:11px}
+.avatar{width:40px;height:40px;border-radius:50%;background:#242a3d;color:#9fb3ff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+.who b{font-size:14px;display:block}
+.who small{color:var(--mut);font-size:12px}
+.stars{color:var(--amber);font-size:14px;letter-spacing:1px;white-space:nowrap}
+.stars .off{color:#3a4054}
+.badge{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:700;white-space:nowrap}
+.badge.pending{background:#2a2413;color:var(--amber);border:1px solid #4a3c17}
+.badge.posted{background:#0f2a1c;color:var(--green);border:1px solid #1d4a32}
+.badge.ignored{background:#2a1a1a;color:#c98b8b;border:1px solid #4a2626}
+.rtext{color:#c3c9d9;font-size:14px;line-height:1.6;margin-bottom:12px}
+.draft{background:var(--panel2);border-left:3px solid var(--green);padding:12px 14px;border-radius:9px;font-size:13.8px;color:#dbe2f0;line-height:1.62;margin-bottom:12px;white-space:pre-line}
+.draft .lbl{color:var(--green);font-size:11px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;display:block;margin-bottom:6px}
+.draft.empty{border-left-color:var(--mut);color:var(--mut);font-style:italic}
+.draft.edit{display:block;width:100%;background:var(--panel2);border:1px solid var(--line2);color:#dbe2f0;border-radius:9px;padding:12px 14px;font-size:13.8px;line-height:1.6;font-family:inherit;resize:vertical;min-height:90px}
+.draft.edit:focus{outline:none;border-color:var(--green)}
+.savehint{font-size:11px;color:var(--mut);margin:-6px 0 10px 2px;display:flex;gap:6px;align-items:center}
+.savehint.saved{color:var(--green)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts button{padding:8px 15px;border-radius:9px;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--panel2);color:#c9d0e0;transition:.15s}
+.acts button:hover{border-color:var(--line2);background:#242a3a}
+.acts .primary{background:var(--green);border-color:var(--green);color:#08130d}
+.acts .primary:hover{background:#35c876;border-color:#35c876}
+.acts .danger{color:#ff9c9c}
+.acts button:disabled{opacity:.5;cursor:not-allowed}
 
-  .empty{text-align:center;padding:60px 20px;color:var(--mut)}
-  .empty .big{font-size:40px;margin-bottom:10px}
-  .empty h3{color:var(--txt);font-size:16px;margin-bottom:6px}
+/* skeleton (Feature 2) */
+.sk{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:13px;position:relative;overflow:hidden}
+.sk .row{display:flex;gap:11px;align-items:center;margin-bottom:13px}
+.sk .box{border-radius:8px;background:linear-gradient(90deg,#1e2230 25%,#262c3d 50%,#1e2230 75%);background-size:200% 100%;animation:sh 1.4s infinite}
+.sk .c40{width:40px;height:40px;border-radius:50%}
+.sk .l1{width:150px;height:13px}
+.sk .l2{width:90px;height:11px}
+.sk .l3{width:100%;height:13px;margin-bottom:8px}
+.sk .l4{width:70%;height:13px}
+.sk .l5{width:100%;height:70px;margin-bottom:10px}
+.sk .l6{width:120px;height:32px;border-radius:9px}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
-  /* Customers table */
-  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
-  th,td{padding:12px 14px;text-align:left;font-size:13.5px;border-bottom:1px solid var(--line)}
-  th{background:var(--panel2);color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
-  tr:last-child td{border-bottom:none}
-  tr:hover td{background:#1b1f2b}
-  .plan{font-size:11px;padding:3px 9px;border-radius:12px;font-weight:700}
-  .plan.Pro{background:#12263a;color:#7fb3ff}
-  .plan.Starter{background:#122a1c;color:var(--green)}
-  .rate{color:var(--amber);font-weight:700}
+/* empty state (Feature 5) */
+.empty{text-align:center;padding:56px 20px;color:var(--mut)}
+.empty .big{font-size:42px;margin-bottom:10px}
+.empty h3{color:var(--txt);font-size:16px;margin-bottom:6px}
+.empty p{font-size:13px;margin-bottom:16px}
 
-  /* Settings */
-  .setcard{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:20px;margin-bottom:14px}
-  .setcard h3{font-size:15px;margin-bottom:5px}
-  .setcard p{font-size:12.5px;color:var(--mut);margin-bottom:14px;line-height:1.5}
-  .switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer}
-  .switch .track{width:44px;height:24px;border-radius:20px;background:#333a4e;position:relative;transition:.2s}
-  .switch .knob{width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:.2s}
-  .switch.on .track{background:var(--green)}
-  .switch.on .knob{left:23px}
-  select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit}
+/* table (Feature 11) */
+.tblwrap{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:12px 14px;text-align:left;font-size:13.5px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--panel2);color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;user-select:none}
+th:hover{color:var(--txt)}
+th .arr{opacity:.5;font-size:9px;margin-left:3px}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#1b1f2b}
+.rate{color:var(--amber);font-weight:700}
 
-  .toast{position:fixed;bottom:24px;right:24px;background:#0f2a1c;color:var(--green);border:1px solid #1d4a32;padding:13px 18px;border-radius:11px;font-size:13.5px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:50}
-  .toast.show{opacity:1;transform:none}
-  .loading{color:var(--mut);text-align:center;padding:50px;font-size:14px}
+/* settings */
+.setcard{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:19px;margin-bottom:13px}
+.setcard h3{font-size:15px;margin-bottom:5px}
+.setcard p{font-size:12.5px;color:var(--mut);margin-bottom:13px;line-height:1.5}
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.switch .track{width:44px;height:24px;border-radius:20px;background:#333a4e;position:relative;transition:.2s;flex-shrink:0}
+.switch .knob{width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:.2s}
+.switch.on .track{background:var(--green)}
+.switch.on .knob{left:23px}
+.switch span{font-size:13px}
 
-  @media(max-width:820px){.side{display:none}.main{padding:18px}}
+/* referral (Feature 16) */
+.ref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px;margin-bottom:16px}
+.ref-card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px}
+.ref-card .k{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.ref-card .v{font-size:24px;font-weight:800;margin-top:6px}
+.ref-link{display:flex;gap:8px;margin-bottom:14px}
+.ref-link input{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:10px 12px;border-radius:9px;font-size:13px;font-family:ui-monospace,monospace}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.tier-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
+.tier-card.hot{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.tier-card b{font-size:14px;display:block;margin-bottom:4px}
+.tier-card .p{font-size:20px;font-weight:800;color:var(--green);margin-bottom:8px}
+.tier-card small{font-size:11.5px;color:var(--mut);line-height:1.5;display:block}
+
+/* modals */
+.overlay{position:fixed;inset:0;background:rgba(6,8,14,.72);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:100;padding:18px}
+.overlay.show{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line2);border-radius:16px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:pop .18s}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.modal .mhead{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+.modal .mhead h3{font-size:16px}
+.modal .mbody{padding:20px}
+.x{background:var(--panel2);border:1px solid var(--line);color:var(--mut);width:30px;height:30px;border-radius:8px;font-size:15px}
+.x:hover{color:var(--txt);border-color:var(--line2)}
+
+/* command palette (Feature 3) */
+.cmd{max-width:600px}
+.cmd .input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:14px 16px;border-radius:11px;font-size:15px;font-family:inherit;margin-bottom:10px}
+.cmd .input:focus{outline:none;border-color:var(--green)}
+.cmd .list{max-height:340px;overflow-y:auto}
+.cmd .item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:9px;cursor:pointer;font-size:13.5px}
+.cmd .item .ic{width:22px;text-align:center;opacity:.8}
+.cmd .item.on{background:var(--panel3);color:#fff}
+.cmd .item small{margin-left:auto;color:var(--mut);font-size:11px}
+.cmd .empty-c{padding:26px;text-align:center;color:var(--mut);font-size:13px}
+
+/* shortcuts */
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.sc-item{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 13px;font-size:13px}
+
+/* onboarding (Feature 15) */
+.ob-steps{display:flex;gap:6px;margin-bottom:18px}
+.ob-steps i{flex:1;height:4px;border-radius:4px;background:var(--panel3)}
+.ob-steps i.on{background:var(--green)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--mut);margin-bottom:6px;font-weight:600}
+.field input,.field select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:11px 13px;border-radius:10px;font-size:14px;font-family:inherit}
+.field input:focus,.field select:focus{outline:none;border-color:var(--green)}
+.field.err input,.field.err select{border-color:var(--red)}
+.field .msg{font-size:11.5px;color:var(--red);margin-top:5px;display:none}
+.field.err .msg{display:block}
+.ob-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:18px}
+.btn{padding:10px 18px;border-radius:10px;font-size:13.5px;font-weight:700;border:1px solid var(--line);background:var(--panel2);color:#c9d0e0}
+.btn.primary{background:var(--green);border-color:var(--green);color:#08130d}
+.btn.primary:hover{background:#35c876}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.ob-hint{font-size:11.5px;color:var(--mut);margin-top:14px;text-align:center}
+
+/* confirm (Feature 19) */
+.confirm{max-width:420px;text-align:center}
+.confirm .ic{font-size:38px;margin-bottom:10px}
+.confirm h3{margin-bottom:7px}
+.confirm p{font-size:13px;color:var(--mut);line-height:1.55;margin-bottom:18px}
+.confirm .row{display:flex;gap:9px;justify-content:center}
+
+/* toast + banner */
+.toast{position:fixed;bottom:24px;right:24px;background:#0f2a1c;color:var(--green);border:1px solid #1d4a32;padding:13px 18px;border-radius:11px;font-size:13.5px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:200;max-width:340px}
+.toast.show{opacity:1;transform:none}
+.toast.err{background:#2a1212;color:#ff9c9c;border-color:#4a2626}
+.banner{display:none;align-items:center;gap:12px;background:#2a1212;border:1px solid #4a2626;color:#ffb3b3;padding:12px 16px;border-radius:11px;margin-bottom:16px;font-size:13.5px;flex-wrap:wrap}
+.banner.show{display:flex}
+.banner button{margin-left:auto;background:var(--red);border:none;color:#2a0a0a;font-weight:700;padding:7px 14px;border-radius:8px;font-size:12.5px}
+
+/* mobile bottom nav (Feature 18) */
+.mnav{display:none}
+
+@media(max-width:860px){
+  .side{display:none}
+  .main{padding:16px 14px 110px}
+  .topbar h1{font-size:19px}
+  .search input{width:100%}
+  .search{flex:1}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .mnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);z-index:90;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+  .mnav a{flex:1;text-align:center;font-size:10.5px;color:var(--mut);padding:6px 0;border-radius:9px}
+  .mnav a.on{color:var(--green);font-weight:700}
+  .mnav a .ic{display:block;font-size:17px;margin-bottom:2px}
+  .sc-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
 
+<!-- ============ SIDEBAR ============ -->
 <aside class="side">
   <div class="logo"><span class="mark">✈</span>Review<span>Pilot</span></div>
   <div class="tag">AI Google Review Manager</div>
-  <nav class="menu">
+  <nav class="menu" id="sideNav">
     <a href="#" data-view="inbox" class="on"><span class="ico">📥</span> Reviews Inbox</a>
     <a href="#" data-view="customers"><span class="ico">👥</span> Customers</a>
+    <a href="#" data-view="referral"><span class="ico">🎁</span> Referral & Affiliate</a>
+    <div class="sec">Account</div>
     <a href="#" data-view="settings"><span class="ico">⚙️</span> Settings</a>
   </nav>
-  <div class="side-foot">
-    <b>🚀 Free Plan</b>
-    <small>1 location · 5 replies/mo.<br>Upgrade to Pro for unlimited.</small>
-  </div>
+  <div class="side-foot" id="sideFoot"></div>
 </aside>
 
+<!-- ============ MAIN ============ -->
 <main class="main">
+  <div class="banner" id="errBanner">
+    <span>⚠️ <b>Something went wrong.</b> <span id="errMsg">Could not reach the server.</span></span>
+    <button onclick="load()">↻ Retry</button>
+  </div>
+
   <div class="topbar">
     <div>
       <h1 id="viewTitle">Reviews Inbox</h1>
       <div class="sub" id="viewSub">New reviews waiting for a reply</div>
     </div>
-    <div style="display:flex;gap:9px;align-items:center">
-      <span class="pill"><span class="dot"></span> Live · GitHub API</span>
-      <button class="pill" id="refreshBtn" style="cursor:pointer;background:var(--panel2);border:1px solid var(--line);color:var(--txt);font-size:12px">↻ Refresh</button>
+    <div class="top-actions">
+      <div class="search" id="searchWrap">
+        <span class="si">🔍</span>
+        <input id="search" type="text" placeholder="Search reviews…  ( / )" autocomplete="off">
+        <button class="clear" id="searchClear" title="Clear">✕</button>
+      </div>
+      <span class="pill" id="livePill"><span class="dot"></span> Live</span>
+      <button class="pill click" id="refreshBtn" title="Refresh (throttled)">↻ Refresh</button>
+      <button class="pill click" id="cmdBtn" title="Command palette">⌘K <span style="opacity:.6">Commands</span></button>
     </div>
   </div>
 
   <div id="stats" class="stats"></div>
-  <div id="tabs" class="tabs"></div>
-  <div id="content"><div class="loading">Loading from GitHub…</div></div>
+
+  <div id="inboxControls">
+    <div class="tabs" id="tabs"></div>
+    <div class="filters" id="filters">
+      <select id="fStars"><option value="all">All ratings</option><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="1">1–2 ★</option></select>
+      <select id="fCustomer"><option value="all">All customers</option></select>
+      <button class="chip" id="fNeg">⚠ Negative only</button>
+      <div class="spacer"></div>
+      <span class="count" id="fCount"></span>
+    </div>
+    <div class="bulkbar" id="bulkBar">
+      <b id="bulkCount">0 selected</b>
+      <div class="acts">
+        <button class="p" data-bulk="approve">✓ Approve all</button>
+        <button data-bulk="ignore">Ignore</button>
+        <button class="d" data-bulk="delete">🗑 Delete</button>
+        <button id="bulkClear">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="content"><div class="sk" style="margin-top:13px"><div class="row"><div class="box c40"></div><div style="flex:1"><div class="box l1"></div><div class="box l2" style="margin-top:7px"></div></div></div><div class="box l3"></div><div class="box l4"></div></div></div>
 </main>
+
+<!-- ============ MOBILE NAV ============ -->
+<nav class="mnav" id="mnav">
+  <a href="#" data-view="inbox" class="on"><span class="ic">📥</span>Inbox</a>
+  <a href="#" data-view="customers"><span class="ic">👥</span>Customers</a>
+  <a href="#" data-view="referral"><span class="ic">🎁</span>Referral</a>
+  <a href="#" data-view="settings"><span class="ic">⚙️</span>Settings</a>
+</nav>
+
+<!-- ============ COMMAND PALETTE ============ -->
+<div class="overlay" id="cmdOverlay">
+  <div class="modal cmd">
+    <div class="mbody" style="padding-bottom:8px">
+      <input class="input" id="cmdInput" placeholder="Type a command… (e.g. go to customers, generate replies)">
+    </div>
+    <div class="list" id="cmdList"></div>
+  </div>
+</div>
+
+<!-- ============ SHORTCUTS MODAL ============ -->
+<div class="overlay" id="scOverlay">
+  <div class="modal">
+    <div class="mhead"><h3>⌨️ Keyboard shortcuts</h3><button class="x" data-close>✕</button></div>
+    <div class="mbody"><div class="sc-grid">
+      <div class="sc-item"><span>Next review</span><kbd>j</kbd> / <kbd>↓</kbd></div>
+      <div class="sc-item"><span>Previous review</span><kbd>k</kbd> / <kbd>↑</kbd></div>
+      <div class="sc-item"><span>Approve & post</span><kbd>a</kbd></div>
+      <div class="sc-item"><span>Generate draft</span><kbd>g</kbd></div>
+      <div class="sc-item"><span>Ignore review</span><kbd>i</kbd></div>
+      <div class="sc-item"><span>Search reviews</span><kbd>/</kbd></div>
+      <div class="sc-item"><span>Command palette</span><kbd>⌘/Ctrl</kbd>+<kbd>K</kbd></div>
+      <div class="sc-item"><span>Close / clear</span><kbd>Esc</kbd></div>
+      <div class="sc-item"><span>This help</span><kbd>?</kbd></div>
+      <div class="sc-item"><span>Toggle selection</span><kbd>Space</kbd></div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ============ CONFIRM MODAL ============ -->
+<div class="overlay" id="confirmOverlay">
+  <div class="modal confirm">
+    <div class="mbody">
+      <div class="ic" id="cfIcon">⚠️</div>
+      <h3 id="cfTitle">Are you sure?</h3>
+      <p id="cfText">This action cannot be undone.</p>
+      <div class="row">
+        <button class="btn" data-close>Cancel</button>
+        <button class="btn primary" id="cfOk" style="background:var(--red);border-color:var(--red);color:#fff">Yes, do it</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ONBOARDING ============ -->
+<div class="overlay" id="obOverlay">
+  <div class="modal">
+    <div class="mhead"><h3>👋 Welcome to ReviewPilot</h3><button class="x" data-close id="obSkip">Skip</button></div>
+    <div class="mbody">
+      <div class="ob-steps" id="obSteps"><i class="on"></i><i></i><i></i></div>
+      <div id="obBody"></div>
+      <div class="ob-actions">
+        <button class="btn" id="obBack" style="display:none">← Back</button>
+        <button class="btn primary" id="obNext">Continue →</button>
+      </div>
+      <div class="ob-hint">Your answers are saved automatically as you type.</div>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-let DATA = null;
-let VIEW = 'inbox';
-let FILTER = 'pending';
-
+/* =================================================================
+   ReviewPilot SPA — 20 SaaS UX features
+   ================================================================= */
 const $ = (s) => document.querySelector(s);
-const content = $('#content'), stats = $('#stats'), tabs = $('#tabs');
+const $$ = (s) => Array.from(document.querySelectorAll(s));
 
-function toast(msg){
-  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(t._x); t._x = setTimeout(()=>t.classList.remove('show'), 2400);
+let DATA = null;
+let VIEW = localStorage.getItem('rp_view') || 'inbox';
+let FILTER = 'pending';
+let SEARCH = '';
+let F_STARS = 'all';
+let F_CUST = 'all';
+let F_NEG = false;
+let SELECTED = new Set();
+let SEL_REVIEW = null;          // keyboard-selected review id
+let SORT = { key: 'name', dir: 1 };
+let OB_STEP = 0;
+let OB_DATA = JSON.parse(localStorage.getItem('rp_ob') || '{}');
+let lastRefresh = 0;
+let offline = !navigator.onLine;
+
+/* ---------------- API wrapper (Feature 20: graceful recovery) ---------------- */
+async function api(path, body) {
+  try {
+    const r = await fetch('/api' + path, {
+      method: body ? 'POST' : 'GET',
+      headers: { 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'Request failed');
+    hideBanner();
+    return j;
+  } catch (e) {
+    if (!navigator.onLine) showBanner('You are offline. Changes will be retried when you reconnect.');
+    else showBanner(e.message || 'Request failed');
+    throw e;
+  }
 }
-async function api(path, body){
-  const r = await fetch('/api' + path, { method: body ? 'POST' : 'GET', headers:{'Content-Type':'application/json'}, body: body ? JSON.stringify(body) : undefined });
-  return r.json();
-}
-async function load(){
-  const r = await api('/state');
-  if (!r.ok) { content.innerHTML = '<div class="empty"><div class="big">⚠️</div><h3>GitHub API error</h3><p style="font-size:13px">' + (r.error||'') + '</p></div>'; return; }
-  DATA = r.data; render();
+function showBanner(msg) { $('#errMsg').textContent = msg; $('#errBanner').classList.add('show'); }
+function hideBanner() { $('#errBanner').classList.remove('show'); }
+
+/* ---------------- toast ---------------- */
+function toast(msg, isErr) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(t._x); t._x = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
-/* ---------- render ---------- */
-function render(){
-  renderStats(); renderTabs(); renderContent();
+/* ---------------- confirm (Feature 19) ---------------- */
+let cfCb = null;
+function confirmAction({ icon, title, text, okLabel, onOk }) {
+  $('#cfIcon').textContent = icon || '⚠️';
+  $('#cfTitle').textContent = title || 'Are you sure?';
+  $('#cfText').textContent = text || 'This action cannot be undone.';
+  $('#cfOk').textContent = okLabel || 'Yes, do it';
+  cfCb = onOk;
+  $('#confirmOverlay').classList.add('show');
 }
-function renderStats(){
+$('#cfOk').onclick = () => { $('#confirmOverlay').classList.remove('show'); if (cfCb) cfCb(); };
+
+/* =================================================================
+   LOAD + RENDER
+   ================================================================= */
+async function load() {
+  try {
+    const r = await api('/state');
+    DATA = r.data;
+    render();
+  } catch (e) { /* banner already shown */ }
+}
+
+function render() {
+  renderSideFoot();
+  renderStats();
+  if (VIEW === 'inbox') { renderTabs(); renderFilters(); renderInbox(); }
+  else { $('#tabs').innerHTML = ''; $('#filters').innerHTML = ''; $('#bulkBar').classList.remove('show'); renderContent(); }
+}
+
+/* ---------------- Sidebar footer: tier + usage (Feature 14) ---------------- */
+function renderSideFoot() {
+  const plan = 'Free';
+  const u = DATA.usage || { replies: 0, limit: 50 };
+  const pct = Math.min(100, Math.round((u.replies / u.limit) * 100));
+  $('#sideFoot').innerHTML = `
+    <div class="plan-row"><b>Current plan</b><span class="tier ${plan}">${plan}</span></div>
+    <div class="meter"><i style="width:${pct}%"></i></div>
+    <small><b style="color:var(--txt)">${u.replies}</b> of ${u.limit} replies used this month</small>
+    <a href="#" class="up" id="upLink">Upgrade to Pro →</a>`;
+  $('#upLink').onclick = (e) => { e.preventDefault(); go('settings'); };
+}
+
+/* ---------------- Stats ---------------- */
+function renderStats() {
   const total = DATA.reviews.length;
-  const pending = DATA.reviews.filter(r=>r.status==='pending').length;
-  const posted = DATA.reviews.filter(r=>r.status==='posted').length;
-  const neg = DATA.reviews.filter(r=>r.status==='pending' && r.stars<=2).length;
-  stats.innerHTML = `
-    <div class="stat"><div class="k">Pending</div><div class="v">${pending}</div><div class="d ${neg?'down':''}">${neg? neg+' negative': 'all clear'}</div></div>
-    <div class="stat"><div class="k">Posted</div><div class="v">${posted}</div><div class="d">${total?Math.round(posted/total*100):0}% reply rate</div></div>
+  const pending = DATA.reviews.filter(r => r.status === 'pending').length;
+  const posted = DATA.reviews.filter(r => r.status === 'posted').length;
+  const neg = DATA.reviews.filter(r => r.status === 'pending' && r.stars <= 2).length;
+  const avg = total ? (DATA.reviews.reduce((a, r) => a + r.stars, 0) / total).toFixed(1) : '—';
+  $('#stats').innerHTML = `
+    <div class="stat"><div class="k">Pending</div><div class="v">${pending}</div><div class="d ${neg ? 'down' : ''}">${neg ? neg + ' negative' : 'all clear'}</div></div>
+    <div class="stat"><div class="k">Posted</div><div class="v">${posted}</div><div class="d">${total ? Math.round(posted / total * 100) : 0}% reply rate</div></div>
     <div class="stat"><div class="k">Customers</div><div class="v">${DATA.customers.length}</div><div class="d">active accounts</div></div>
-    <div class="stat"><div class="k">Avg Rating</div><div class="v">${avg()}</div><div class="d">across locations</div></div>`;
+    <div class="stat"><div class="k">Avg rating</div><div class="v">${avg}</div><div class="d">across locations</div></div>`;
 }
-function avg(){
-  if(!DATA.reviews.length) return '—';
-  return (DATA.reviews.reduce((a,r)=>a+r.stars,0)/DATA.reviews.length).toFixed(1);
+
+/* ---------------- Tabs ---------------- */
+function renderTabs() {
+  const c = (f) => DATA.reviews.filter(r => r.status === f).length;
+  $('#tabs').innerHTML = `
+    <button class="tab ${FILTER === 'pending' ? 'on' : ''}" data-f="pending">Pending<span class="n">${c('pending')}</span></button>
+    <button class="tab ${FILTER === 'posted' ? 'on' : ''}" data-f="posted">Posted<span class="n">${c('posted')}</span></button>
+    <button class="tab ${FILTER === 'ignored' ? 'on' : ''}" data-f="ignored">Ignored<span class="n">${c('ignored')}</span></button>`;
+  $$('#tabs .tab').forEach(t => t.onclick = () => { FILTER = t.dataset.f; renderTabs(); renderInbox(); });
 }
-function renderTabs(){
-  if (VIEW !== 'inbox'){ tabs.innerHTML=''; return; }
-  const c = (f) => DATA.reviews.filter(r=>r.status===f).length;
-  tabs.innerHTML = `
-    <button class="tab ${FILTER==='pending'?'on':''}" data-f="pending">Pending<span class="n">${c('pending')}</span></button>
-    <button class="tab ${FILTER==='posted'?'on':''}" data-f="posted">Posted<span class="n">${c('posted')}</span></button>
-    <button class="tab ${FILTER==='ignored'?'on':''}" data-f="ignored">Ignored<span class="n">${c('ignored')}</span></button>`;
-  tabs.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{ FILTER=t.dataset.f; renderTabs(); renderContent(); });
+
+/* ---------------- Filters (Feature 12) ---------------- */
+function renderFilters() {
+  const sel = $('#fCustomer');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="all">All customers</option>' + DATA.customers.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  sel.value = cur || 'all';
 }
-function renderContent(){
-  if (VIEW==='inbox') return renderInbox();
-  if (VIEW==='customers') return renderCustomers();
-  if (VIEW==='settings') return renderSettings();
+function filtered() {
+  let list = DATA.reviews.filter(r => r.status === FILTER);
+  if (F_STARS === '1') list = list.filter(r => r.stars <= 2);
+  else if (F_STARS !== 'all') list = list.filter(r => r.stars === +F_STARS);
+  if (F_CUST !== 'all') list = list.filter(r => r.customerId === F_CUST);
+  if (F_NEG) list = list.filter(r => r.stars <= 2);
+  if (SEARCH) {
+    const q = SEARCH.toLowerCase();
+    list = list.filter(r => (r.text || '').toLowerCase().includes(q) || (r.author || '').toLowerCase().includes(q) || (r.draft || '').toLowerCase().includes(q));
+  }
+  return list;
 }
-function stars(s){
-  return '★'.repeat(s) + '<span class="off">' + '★'.repeat(5-s) + '</span>';
-}
-function renderInbox(){
+
+/* ---------------- Inbox ---------------- */
+function renderInbox() {
   $('#viewTitle').textContent = 'Reviews Inbox';
   $('#viewSub').textContent = 'AI drafts replies in your voice — you approve with one click';
-  const list = DATA.reviews.filter(r=>r.status===FILTER);
-  if (!list.length){ content.innerHTML = '<div class="empty"><div class="big">🎉</div><h3>All caught up!</h3><p style="font-size:13px">No '+FILTER+' reviews right now.</p></div>'; return; }
-  content.innerHTML = list.map(r=>{
-    const cust = DATA.customers.find(c=>c.id===r.customerId) || {};
-    const cls = r.stars<=2?'neg':r.stars===3?'mid':'pos';
-    const badge = r.status==='pending' ? '<span class="badge pending">Pending</span>'
-      : r.status==='posted' ? '<span class="badge posted">✓ Posted</span>'
-      : '<span class="badge ignored">Ignored</span>';
-    const draft = r.draft
-      ? '<div class="draft"><span class="lbl">✍️ AI Draft Reply</span>'+esc(r.draft)+'</div>'
-      : '<div class="draft empty">No draft yet — click "Generate Reply"</div>';
-    const actions = r.status==='pending'
-      ? `<button class="primary" data-act="approve" data-id="${r.id}">✓ Approve & Post</button>
-         <button data-act="generate" data-id="${r.id}">${r.draft?'↻ Regenerate':'✍️ Generate Reply'}</button>
-         <button class="danger" data-act="ignore" data-id="${r.id}">Ignore</button>`
-      : r.status==='posted'
-      ? `<button data-act="generate" data-id="${r.id}">↻ Regenerate</button>`
-      : `<button class="primary" data-act="approve" data-id="${r.id}">✓ Approve & Post</button>`;
-    return `<div class="review ${cls}">
-      <div class="rhead">
-        <div class="who"><div class="avatar">${initials(r.author)}</div>
-          <div><b>${esc(r.author)}</b><small>${esc(cust.name||'Unknown')} · ${timeAgo(r.time)}</small></div>
-        </div>
-        <div style="display:flex;gap:10px;align-items:center"><div class="stars">${stars(r.stars)}</div>${badge}</div>
-      </div>
-      <div class="rtext">“${esc(r.text)}”</div>
-      ${draft}
-      <div class="acts">${actions}</div>
+  const list = filtered();
+  $('#fCount').textContent = list.length + ' of ' + DATA.reviews.filter(r => r.status === FILTER).length + ' reviews';
+  renderBulkBar();
+
+  if (!list.length) {
+    $('#content').innerHTML = `<div class="empty">
+      <div class="big">${FILTER === 'pending' ? '🎉' : FILTER === 'posted' ? '📭' : '🗑'}</div>
+      <h3>${FILTER === 'pending' ? 'All caught up!' : FILTER === 'posted' ? 'No posted replies yet' : 'Nothing ignored'}</h3>
+      <p>${FILTER === 'pending' ? 'No pending reviews right now. Great job keeping up.' : FILTER === 'posted' ? 'Approve a reply and it will appear here.' : 'Reviews you ignore will show up here.'}</p>
+      ${FILTER === 'pending' ? '<button class="btn primary" onclick="seed()">＋ Add sample reviews</button>' : ''}
     </div>`;
-  }).join('');
-  content.querySelectorAll('button[data-act]').forEach(b=>b.onclick=()=>doAction(b.dataset.act, b.dataset.id, b));
+    return;
+  }
+
+  $('#content').innerHTML = list.map(r => cardHTML(r)).join('');
+  bindCards();
+  applySelection();
 }
-function renderCustomers(){
+
+function cardHTML(r) {
+  const cust = DATA.customers.find(c => c.id === r.customerId) || {};
+  const cls = r.stars <= 2 ? 'neg' : r.stars === 3 ? 'mid' : 'pos';
+  const badge = r.status === 'pending' ? '<span class="badge pending">Pending</span>'
+    : r.status === 'posted' ? '<span class="badge posted">✓ Posted</span>'
+    : '<span class="badge ignored">Ignored</span>';
+  const draft = r.draft
+    ? `<div class="draft" data-draft="${r.id}"><span class="lbl">✍️ AI Draft Reply</span>${esc(r.draft)}</div>
+       <div class="savehint" data-hint="${r.id}"></div>`
+    : '<div class="draft empty">No draft yet — click "Generate Reply"</div>';
+  const actions = r.status === 'pending'
+    ? `<button class="primary" data-act="approve" data-id="${r.id}">✓ Approve & Post</button>
+       <button data-act="generate" data-id="${r.id}">${r.draft ? '↻ Regenerate' : '✍️ Generate Reply'}</button>
+       <button data-act="edit" data-id="${r.id}">✏️ Edit draft</button>
+       <button class="danger" data-act="ignore" data-id="${r.id}">Ignore</button>`
+    : r.status === 'posted'
+    ? `<button data-act="edit" data-id="${r.id}">✏️ Edit draft</button>`
+    : `<button class="primary" data-act="approve" data-id="${r.id}">✓ Approve & Post</button>`;
+  return `<div class="review ${cls}" data-id="${r.id}">
+    <input type="checkbox" class="check" data-check="${r.id}" ${SELECTED.has(r.id) ? 'checked' : ''} title="Select (Space)">
+    <div class="rhead">
+      <div class="who"><div class="avatar">${initials(r.author)}</div>
+        <div><b>${esc(r.author)}</b><small>${esc(cust.name || 'Unknown')} · ${timeAgo(r.time)}</small></div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center"><div class="stars">${stars(r.stars)}</div>${badge}</div>
+    </div>
+    <div class="rtext">“${esc(r.text)}”</div>
+    ${draft}
+    <div class="acts">${actions}</div>
+  </div>`;
+}
+
+function bindCards() {
+  $$('#content [data-act]').forEach(b => b.onclick = () => doAction(b.dataset.act, b.dataset.id, b));
+  $$('#content [data-check]').forEach(c => c.onchange = () => { c.checked ? SELECTED.add(c.dataset.check) : SELECTED.delete(c.dataset.check); renderBulkBar(); applySelection(); });
+  // click on draft → edit (Feature 6 autosave)
+  $$('#content [data-draft]').forEach(d => d.onclick = () => startEdit(d.dataset.draft));
+}
+
+function applySelection() {
+  $$('#content .review').forEach(el => {
+    const id = el.dataset.id;
+    el.classList.toggle('selected', SEL_REVIEW === id);
+  });
+}
+
+/* ---------------- Optimistic UI (Feature 1) ---------------- */
+function optimistic(id, mutate) {
+  const review = DATA.reviews.find(r => r.id === id);
+  if (!review) return;
+  const snap = JSON.parse(JSON.stringify(review));
+  mutate(review);
+  renderInbox();
+  return () => { Object.assign(review, snap); renderInbox(); };
+}
+
+async function doAction(act, id, btn) {
+  if (act === 'generate') {
+    const revert = optimistic(id, r => { r.draft = '…'; });
+    btn.disabled = true;
+    try {
+      const r = await api('/reply', { reviewId: id });
+      const review = DATA.reviews.find(x => x.id === id);
+      review.draft = r.draft;
+      renderInbox();
+      toast('AI draft ready ✍️');
+    } catch (e) { revert(); toast('Could not generate', true); }
+    return;
+  }
+  if (act === 'approve') {
+    const revert = optimistic(id, r => { r.status = 'posted'; });
+    try {
+      await api('/approve', { reviewId: id });
+      await load();
+      toast('✓ Posted to Google');
+    } catch (e) { revert(); toast('Approve failed', true); }
+    return;
+  }
+  if (act === 'ignore') {
+    const revert = optimistic(id, r => { r.status = 'ignored'; });
+    try { await api('/ignore', { reviewId: id }); await load(); toast('Review ignored'); }
+    catch (e) { revert(); toast('Ignore failed', true); }
+    return;
+  }
+  if (act === 'edit') { startEdit(id); return; }
+}
+
+/* ---------------- Edit draft + autosave (Feature 6) ---------------- */
+let editTimer = null;
+function startEdit(id) {
+  const r = DATA.reviews.find(x => x.id === id);
+  if (!r) return;
+  const box = document.querySelector(`[data-draft="${id}"]`);
+  if (!box) return;
+  box.outerHTML = `<textarea class="draft edit" data-edit="${id}">${esc(r.draft || '')}</textarea><div class="savehint" data-hint="${id}">Editing…</div>`;
+  const ta = document.querySelector(`[data-edit="${id}"]`);
+  ta.focus();
+  ta.oninput = () => {
+    const hint = document.querySelector(`[data-hint="${id}"]`);
+    hint.textContent = 'Saving…'; hint.classList.remove('saved');
+    clearTimeout(editTimer);
+    editTimer = setTimeout(async () => {
+      try { await api('/draft', { reviewId: id, text: ta.value }); const h = document.querySelector(`[data-hint="${id}"]`); if (h) { h.textContent = '✓ Saved'; h.classList.add('saved'); } }
+      catch (e) { if (hint) { hint.textContent = '⚠ Save failed — retrying…'; hint.classList.remove('saved'); } }
+    }, 500);
+  };
+}
+
+/* ---------------- Bulk actions (Feature 10) ---------------- */
+function renderBulkBar() {
+  const bar = $('#bulkBar');
+  $('#bulkCount').textContent = SELECTED.size + ' selected';
+  bar.classList.toggle('show', SELECTED.size > 0);
+}
+$$('#bulkBar [data-bulk]').forEach(b => b.onclick = () => {
+  const action = b.dataset.bulk;
+  const ids = Array.from(SELECTED);
+  if (!ids.length) return;
+  if (action === 'delete') {
+    confirmAction({
+      icon: '🗑', title: `Delete ${ids.length} reviews?`,
+      text: 'This permanently removes the selected reviews. This cannot be undone.',
+      okLabel: 'Yes, delete them',
+      onOk: () => bulkRun('delete', ids),
+    });
+    return;
+  }
+  if (action === 'ignore') {
+    confirmAction({
+      icon: '⚠️', title: `Ignore ${ids.length} reviews?`,
+      text: 'Ignored reviews stop showing in your pending list.',
+      okLabel: 'Yes, ignore',
+      onOk: () => bulkRun('ignore', ids),
+    });
+    return;
+  }
+  bulkRun('approve', ids);
+});
+$('#bulkClear').onclick = () => { SELECTED.clear(); renderInbox(); };
+
+async function bulkRun(action, ids) {
+  const snapshot = JSON.stringify(DATA.reviews);
+  // optimistic
+  DATA.reviews.forEach(r => { if (ids.includes(r.id)) { if (action === 'approve') r.status = 'posted'; if (action === 'ignore') r.status = 'ignored'; if (action === 'delete') r.status = 'deleted'; } });
+  DATA.reviews = DATA.reviews.filter(r => r.status !== 'deleted');
+  SELECTED.clear();
+  renderInbox();
+  try {
+    const r = await api('/bulk', { action, ids });
+    toast(`${r.affected} reviews ${action === 'approve' ? 'posted' : action}d ✓`);
+    await load();
+  } catch (e) {
+    DATA.reviews = JSON.parse(snapshot);
+    renderInbox();
+    toast('Bulk action failed — reverted', true);
+  }
+}
+
+/* ---------------- Customers table (Feature 11) ---------------- */
+function renderCustomers() {
   $('#viewTitle').textContent = 'Customers';
   $('#viewSub').textContent = 'Businesses using ReviewPilot';
-  content.innerHTML = `<table><thead><tr><th>Business</th><th>City</th><th>Type</th><th>Plan</th><th>Rating</th><th>Reviews</th><th>Joined</th></tr></thead>
-    <tbody>${DATA.customers.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.city)}</td><td>${esc(c.type)}</td><td><span class="plan ${c.plan}">${c.plan}</span></td><td class="rate">★ ${c.rating}</td><td>${c.reviews}</td><td>${c.joined}</td></tr>`).join('')}</tbody></table>`;
+  const cols = [
+    { key: 'name', label: 'Business' },
+    { key: 'city', label: 'City' },
+    { key: 'type', label: 'Type' },
+    { key: 'plan', label: 'Plan' },
+    { key: 'rating', label: 'Rating' },
+    { key: 'reviews', label: 'Reviews' },
+    { key: 'joined', label: 'Joined' },
+  ];
+  const rows = DATA.customers.slice().sort((a, b) => {
+    const k = SORT.key;
+    const av = a[k], bv = b[k];
+    if (typeof av === 'number') return (av - bv) * SORT.dir;
+    return String(av).localeCompare(String(bv)) * SORT.dir;
+  });
+  $('#content').innerHTML = `<div class="tblwrap"><table>
+    <thead><tr>${cols.map(c => `<th onclick="sortTable('${c.key}')">${c.label}${SORT.key === c.key ? `<span class="arr">${SORT.dir === 1 ? '▲' : '▼'}</span>` : ''}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(c => `<tr>
+      <td><b>${esc(c.name)}</b></td><td>${esc(c.city)}</td><td>${esc(c.type)}</td>
+      <td><span class="tier ${c.plan}">${c.plan}</span></td>
+      <td class="rate">★ ${c.rating}</td><td>${c.reviews}</td><td>${c.joined}</td>
+    </tr>`).join('')}</tbody></table></div>`;
 }
-function renderSettings(){
+window.sortTable = (k) => { SORT = { key: k, dir: SORT.key === k ? -SORT.dir : 1 }; renderCustomers(); };
+
+/* ---------------- Referral & affiliate (Feature 16) ---------------- */
+function renderReferral() {
+  $('#viewTitle').textContent = 'Referral & Affiliate';
+  $('#viewSub').textContent = 'Earn 20% commission for every paid referral';
+  const refs = DATA.referrals || [];
+  const email = (refs[0] && refs[0].email) || 'you@example.com';
+  const link = `https://reviewpilot.app/r/${encodeURIComponent(email)}`;
+  $('#content').innerHTML = `
+    <div class="ref-grid">
+      <div class="ref-card"><div class="k">Total referrals</div><div class="v">${refs.length}</div></div>
+      <div class="ref-card"><div class="k">Pending reward</div><div class="v">$0</div></div>
+      <div class="ref-card"><div class="k">Commission</div><div class="v">20%</div></div>
+    </div>
+    <div class="setcard">
+      <h3>Your referral link</h3>
+      <p>Share it with clinics and salons. You earn 20% of their first year.</p>
+      <div class="ref-link"><input id="refLink" readonly value="${link}"><button class="btn primary" id="copyRef">Copy</button></div>
+      <div class="field"><label>Or register a referral by email</label><input id="refEmail" type="email" placeholder="friend@clinic.com"></div>
+      <button class="btn" id="refAdd">＋ Add referral</button>
+    </div>
+    <div class="tiers">
+      <div class="tier-card"><b>Starter</b><div class="p">$19/mo</div><small>20% recurring commission</small></div>
+      <div class="tier-card hot"><b>Pro</b><div class="p">$49/mo</div><small>25% recurring commission</small></div>
+      <div class="tier-card"><b>Affiliate</b><div class="p">$99/mo</div><small>30% + white-label dashboard</small></div>
+    </div>`;
+  $('#copyRef').onclick = () => { $('#refLink').select(); navigator.clipboard && navigator.clipboard.writeText(link); toast('Link copied ✓'); };
+  $('#refAdd').onclick = async () => {
+    const em = $('#refEmail').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { toast('Enter a valid email', true); return; }
+    try { const r = await api('/referral', { email: em }); $('#refEmail').value = ''; toast('Referral added ✓'); await load(); }
+    catch (e) { toast('Could not add referral', true); }
+  };
+}
+
+/* ---------------- Settings ---------------- */
+function renderSettings() {
   $('#viewTitle').textContent = 'Settings';
   $('#viewSub').textContent = 'Control how ReviewPilot behaves';
-  content.innerHTML = `
+  $('#content').innerHTML = `
     <div class="setcard">
       <h3>Auto-approve replies</h3>
       <p>When on, 5★ and 4★ reviews are posted automatically. Negative and 3★ reviews always wait for you.</p>
-      <div class="switch ${DATA.settings.autoApprove?'on':''}" id="swAuto"><div class="track"><div class="knob"></div></div><span style="font-size:13px">${DATA.settings.autoApprove?'On':'Off'}</span></div>
+      <div class="switch ${DATA.settings.autoApprove ? 'on' : ''}" id="swAuto"><div class="track"><div class="knob"></div></div><span>${DATA.settings.autoApprove ? 'On' : 'Off'}</span></div>
     </div>
     <div class="setcard">
       <h3>Reply language</h3>
       <p>The language AI drafts replies in.</p>
-      <select id="langSel">
-        <option value="en" ${DATA.settings.language==='en'?'selected':''}>English</option>
-        <option value="ur" ${DATA.settings.language==='ur'?'selected':''}>Urdu (Roman)</option>
+      <select id="langSel" style="background:var(--panel2);color:var(--txt);border:1px solid var(--line);padding:9px 12px;border-radius:9px;font-size:13px">
+        <option value="en" ${DATA.settings.language === 'en' ? 'selected' : ''}>English</option>
+        <option value="ur" ${DATA.settings.language === 'ur' ? 'selected' : ''}>Urdu (Roman)</option>
       </select>
     </div>
     <div class="setcard">
       <h3>Demo data</h3>
       <p>Add 5 fresh sample reviews to the inbox so you can test the flow.</p>
-      <button class="primary" style="padding:9px 16px;border-radius:9px;border:none;background:var(--green);color:#08130d;font-weight:700;font-size:13px" id="seedBtn">＋ Add Sample Reviews</button>
+      <button class="btn primary" id="seedBtn">＋ Add sample reviews</button>
+    </div>
+    <div class="setcard">
+      <h3>Shortcuts</h3>
+      <p>Press <kbd>?</kbd> anywhere to see all keyboard shortcuts, or <kbd>⌘K</kbd> for the command palette.</p>
+      <button class="btn" id="scBtn">⌨️ View shortcuts</button>
     </div>`;
   $('#swAuto').onclick = async () => {
     const next = !DATA.settings.autoApprove;
-    const r = await api('/settings', { autoApprove: next });
-    if (r.ok){ DATA.settings = r.settings; renderSettings(); toast(next?'Auto-approve ON':'Auto-approve OFF'); }
+    DATA.settings.autoApprove = next; renderSettings();
+    try { const r = await api('/settings', { autoApprove: next }); DATA.settings = r.settings; }
+    catch (e) { DATA.settings.autoApprove = !next; renderSettings(); }
   };
   $('#langSel').onchange = async (e) => {
-    const r = await api('/settings', { language: e.target.value });
-    if (r.ok){ DATA.settings = r.settings; toast('Language saved'); }
+    const v = e.target.value;
+    try { const r = await api('/settings', { language: v }); DATA.settings = r.settings; toast('Language saved'); }
+    catch (err) { toast('Could not save', true); }
   };
-  $('#seedBtn').onclick = async () => {
-    const r = await api('/seed', {});
-    if (r.ok){ toast('5 sample reviews added'); await load(); }
-  };
+  $('#seedBtn').onclick = () => seed();
+  $('#scBtn').onclick = () => $('#scOverlay').classList.add('show');
 }
 
-/* ---------- actions ---------- */
-async function doAction(act, id, btn){
-  btn.disabled = true;
-  const r = await api('/' + act, { reviewId: id });
-  btn.disabled = false;
-  if (!r.ok){ toast('Error: ' + (r.error||'failed')); return; }
-  if (act==='generate'){ toast('AI draft ready ✍️'); await load(); }
-  if (act==='approve'){ toast('✓ Posted to Google'); await load(); }
-  if (act==='ignore'){ toast('Review ignored'); await load(); }
+/* ---------------- Content router ---------------- */
+function renderContent() {
+  if (VIEW === 'customers') return renderCustomers();
+  if (VIEW === 'referral') return renderReferral();
+  if (VIEW === 'settings') return renderSettings();
+  // unknown view → custom 404 (Feature 17, client side)
+  $('#viewTitle').textContent = '404';
+  $('#viewSub').textContent = 'Page not found';
+  $('#content').innerHTML = `<div class="empty"><div class="big">🧭</div><h3>Page not found</h3><p>The page you are looking for does not exist.</p><button class="btn primary" onclick="go('inbox')">Go to Inbox</button></div>`;
 }
 
-/* ---------- helpers ---------- */
-function esc(s){ return String(s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-function initials(n){ return (n||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
-function timeAgo(t){
-  const d = Date.now()-t, h = Math.floor(d/3600000);
-  if (h<1) return Math.max(1,Math.floor(d/60000))+'m ago';
-  if (h<24) return h+'h ago';
-  return Math.floor(h/24)+'d ago';
+/* ---------------- Navigation (Feature 4) ---------------- */
+function go(view) {
+  VIEW = view;
+  localStorage.setItem('rp_view', view);
+  $$('#sideNav a, #mnav a').forEach(a => a.classList.toggle('on', a.dataset.view === view));
+  if (view !== 'inbox') { $('#tabs').innerHTML = ''; $('#filters').innerHTML = ''; $('#bulkBar').classList.remove('show'); }
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$$('#sideNav a, #mnav a').forEach(a => a.onclick = (e) => { e.preventDefault(); go(a.dataset.view); });
+
+/* ---------------- Debounced search (Feature 7) ---------------- */
+let searchTimer = null;
+$('#search').oninput = (e) => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    SEARCH = e.target.value.trim();
+    $('#searchWrap').classList.toggle('has', !!SEARCH);
+    if (VIEW === 'inbox') renderInbox();
+  }, 300);
+};
+$('#searchClear').onclick = () => { $('#search').value = ''; SEARCH = ''; $('#searchWrap').classList.remove('has'); if (VIEW === 'inbox') renderInbox(); };
+$('#fStars').onchange = (e) => { F_STARS = e.target.value; renderInbox(); };
+$('#fCustomer').onchange = (e) => { F_CUST = e.target.value; renderInbox(); };
+$('#fNeg').onclick = () => { F_NEG = !F_NEG; $('#fNeg').classList.toggle('on', F_NEG); renderInbox(); };
+
+/* ---------------- Throttled refresh (Feature 8) ---------------- */
+$('#refreshBtn').onclick = () => {
+  const now = Date.now();
+  if (now - lastRefresh < 2000) { toast('Please wait — refresh throttled'); return; }
+  lastRefresh = now;
+  load();
+  toast('Refreshed ✓');
+};
+
+/* ---------------- Command palette (Feature 3) ---------------- */
+const COMMANDS = [
+  { ic: '📥', t: 'Go to Reviews Inbox', hint: 'view', run: () => go('inbox') },
+  { ic: '👥', t: 'Go to Customers', hint: 'view', run: () => go('customers') },
+  { ic: '🎁', t: 'Go to Referral & Affiliate', hint: 'view', run: () => go('referral') },
+  { ic: '⚙️', t: 'Go to Settings', hint: 'view', run: () => go('settings') },
+  { ic: '✍️', t: 'Generate drafts for all pending', hint: 'action', run: () => generateAll() },
+  { ic: '＋', t: 'Add sample reviews', hint: 'action', run: () => seed() },
+  { ic: '🔄', t: 'Refresh data', hint: 'action', run: () => { load(); toast('Refreshed ✓'); } },
+  { ic: '✅', t: 'Toggle auto-approve', hint: 'setting', run: () => { DATA.settings.autoApprove = !DATA.settings.autoApprove; api('/settings', { autoApprove: DATA.settings.autoApprove }); toast('Auto-approve ' + (DATA.settings.autoApprove ? 'ON' : 'OFF')); go('settings'); } },
+  { ic: '⌨️', t: 'Keyboard shortcuts', hint: 'help', run: () => $('#scOverlay').classList.add('show') },
+];
+let cmdIndex = 0;
+function openCmd() {
+  $('#cmdOverlay').classList.add('show');
+  $('#cmdInput').value = ''; renderCmd('');
+  setTimeout(() => $('#cmdInput').focus(), 30);
+}
+function closeCmd() { $('#cmdOverlay').classList.remove('show'); }
+function renderCmd(q) {
+  const list = COMMANDS.filter(c => c.t.toLowerCase().includes(q.toLowerCase()));
+  cmdIndex = 0;
+  $('#cmdList').innerHTML = list.length ? list.map((c, i) => `<div class="item ${i === 0 ? 'on' : ''}" data-i="${i}"><span class="ic">${c.ic}</span>${esc(c.t)}<small>${c.hint}</small></div>`).join('') : '<div class="empty-c">No commands found</div>';
+  $$('#cmdList .item').forEach(el => el.onclick = () => { const c = list[+el.dataset.i]; closeCmd(); c.run(); });
+  $$('#cmdList .item').forEach((el, i) => el.onmouseenter = () => { $$('#cmdList .item').forEach(x => x.classList.remove('on')); el.classList.add('on'); cmdIndex = i; });
+}
+$('#cmdInput').oninput = (e) => renderCmd(e.target.value);
+$('#cmdInput').onkeydown = (e) => {
+  const items = $$('#cmdList .item');
+  if (e.key === 'ArrowDown') { e.preventDefault(); cmdIndex = Math.min(items.length - 1, cmdIndex + 1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); cmdIndex = Math.max(0, cmdIndex - 1); }
+  else if (e.key === 'Enter') { e.preventDefault(); const c = COMMANDS.filter(x => x.t.toLowerCase().includes($('#cmdInput').value.toLowerCase()))[cmdIndex]; if (c) { closeCmd(); c.run(); } return; }
+  else if (e.key === 'Escape') { closeCmd(); return; }
+  items.forEach((el, i) => el.classList.toggle('on', i === cmdIndex));
+};
+$('#cmdBtn').onclick = openCmd;
+
+async function generateAll() {
+  const pending = DATA.reviews.filter(r => r.status === 'pending' && !r.draft);
+  if (!pending.length) { toast('No pending reviews without a draft'); return; }
+  toast('Generating ' + pending.length + ' drafts…');
+  for (const r of pending) {
+    try { const res = await api('/reply', { reviewId: r.id }); r.draft = res.draft; }
+    catch (e) { /* skip */ }
+  }
+  renderInbox();
+  toast('Drafts ready ✍️');
 }
 
-/* nav */
-document.querySelectorAll('.menu a').forEach(a=>a.onclick=()=>{
-  document.querySelectorAll('.menu a').forEach(x=>x.classList.remove('on'));
-  a.classList.add('on'); VIEW = a.dataset.view; render();
+/* ---------------- Keyboard shortcuts (Feature 13) ---------------- */
+document.addEventListener('keydown', (e) => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if (e.key === 'Escape') {
+    $$('.overlay').forEach(o => o.classList.remove('show'));
+    SEL_REVIEW = null; applySelection();
+    return;
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); return; }
+  if (typing) return;
+  if (e.key === '?') { $('#scOverlay').classList.add('show'); return; }
+  if (e.key === '/') { e.preventDefault(); $('#search').focus(); return; }
+  if (VIEW !== 'inbox') return;
+  const list = filtered();
+  if (e.key === 'j' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    const i = list.findIndex(r => r.id === SEL_REVIEW);
+    SEL_REVIEW = list[Math.min(list.length - 1, i + 1)] ? list[Math.min(list.length - 1, i + 1)].id : list[0].id;
+    applySelection(); scrollToSel();
+  } else if (e.key === 'k' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const i = list.findIndex(r => r.id === SEL_REVIEW);
+    SEL_REVIEW = list[Math.max(0, i - 1)] ? list[Math.max(0, i - 1)].id : list[0].id;
+    applySelection(); scrollToSel();
+  } else if (e.key === ' ' && SEL_REVIEW) {
+    e.preventDefault();
+    SELECTED.has(SEL_REVIEW) ? SELECTED.delete(SEL_REVIEW) : SELECTED.add(SEL_REVIEW);
+    renderBulkBar(); applySelection();
+  } else if (e.key === 'a' && SEL_REVIEW) { doAction('approve', SEL_REVIEW); }
+  else if (e.key === 'g' && SEL_REVIEW) { doAction('generate', SEL_REVIEW); }
+  else if (e.key === 'i' && SEL_REVIEW) { doAction('ignore', SEL_REVIEW); }
 });
-$('#refreshBtn').onclick = load;
-load();
+function scrollToSel() {
+  const el = document.querySelector(`[data-id="${SEL_REVIEW}"]`);
+  if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+/* ---------------- Onboarding (Feature 15) ---------------- */
+const OB_STEPS = [
+  { title: 'What is your business name?', field: 'name', type: 'text', placeholder: 'Dr. Ayesha Dental Care', validate: v => v.trim().length >= 3 || 'Please enter at least 3 characters' },
+  { title: 'Where are you located?', field: 'city', type: 'text', placeholder: 'Hyderabad, Sindh', validate: v => v.trim().length >= 2 || 'Please enter your city' },
+  { title: 'What type of business is it?', field: 'type', type: 'select', options: ['Dental Clinic', 'Salon', 'Clinic', 'Restaurant', 'Gym', 'Other'], validate: v => !!v || 'Please choose a type' },
+];
+function openOnboarding() {
+  OB_STEP = 0;
+  $('#obOverlay').classList.add('show');
+  renderOb();
+}
+function renderOb() {
+  $$('#obSteps i').forEach((el, i) => el.classList.toggle('on', i <= OB_STEP));
+  const s = OB_STEPS[OB_STEP];
+  let input;
+  if (s.type === 'select') input = `<select data-ob="${s.field}"><option value="">Choose…</option>${s.options.map(o => `<option ${OB_DATA[s.field] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+  else input = `<input data-ob="${s.field}" type="text" placeholder="${s.placeholder}" value="${esc(OB_DATA[s.field] || '')}">`;
+  $('#obBody').innerHTML = `<div class="field" id="obField"><label>${s.title}</label>${input}<div class="msg"></div></div>`;
+  $('#obBack').style.display = OB_STEP > 0 ? '' : 'none';
+  $('#obNext').textContent = OB_STEP === OB_STEPS.length - 1 ? 'Finish ✓' : 'Continue →';
+  const el = document.querySelector(`[data-ob="${s.field}"]`);
+  el.oninput = () => { OB_DATA[s.field] = el.value; localStorage.setItem('rp_ob', JSON.stringify(OB_DATA)); clearErr(); };
+}
+function clearErr() { $('#obField').classList.remove('err'); }
+$('#obBack').onclick = () => { OB_STEP = Math.max(0, OB_STEP - 1); renderOb(); };
+$('#obNext').onclick = async () => {
+  const s = OB_STEPS[OB_STEP];
+  const el = document.querySelector(`[data-ob="${s.field}"]`);
+  const res = s.validate(el.value);
+  if (res !== true) { $('#obField').classList.add('err'); $('#obField .msg').textContent = res; return; }
+  if (OB_STEP < OB_STEPS.length - 1) { OB_STEP++; renderOb(); return; }
+  // finish
+  try {
+    await api('/onboarding', { name: OB_DATA.name, city: OB_DATA.city, type: OB_DATA.type, plan: 'Free' });
+    localStorage.removeItem('rp_ob');
+    $('#obOverlay').classList.remove('show');
+    toast('Welcome aboard 🎉');
+    await load();
+  } catch (e) { toast('Could not save — please retry', true); }
+};
+$('#obSkip').onclick = async () => { localStorage.removeItem('rp_ob'); $('#obOverlay').classList.remove('show'); try { await api('/settings', { onboardingDone: true }); } catch (e) {} };
+
+/* ---------------- Modal close handlers ---------------- */
+$$('.overlay').forEach(o => o.addEventListener('click', (e) => { if (e.target === o) o.classList.remove('show'); }));
+$$('[data-close]').forEach(b => b.onclick = () => b.closest('.overlay').classList.remove('show'));
+
+/* ---------------- Offline (Feature 20) ---------------- */
+window.addEventListener('offline', () => { offline = true; showBanner('You are offline. Changes will be retried when you reconnect.'); });
+window.addEventListener('online', () => { offline = false; hideBanner(); toast('Back online ✓'); load(); });
+
+/* ---------------- Helpers ---------------- */
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function initials(n) { return (n || '?').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase(); }
+function stars(s) { return '★'.repeat(s) + '<span class="off">' + '★'.repeat(5 - s) + '</span>'; }
+function timeAgo(t) {
+  const d = Date.now() - t, h = Math.floor(d / 3600000);
+  if (h < 1) return Math.max(1, Math.floor(d / 60000)) + 'm ago';
+  if (h < 24) return h + 'h ago';
+  return Math.floor(h / 24) + 'd ago';
+}
+async function seed() {
+  try { const r = await api('/seed', {}); toast(r.added + ' sample reviews added'); await load(); }
+  catch (e) { toast('Could not add samples', true); }
+}
+
+/* ---------------- Init ---------------- */
+$$('#sideNav a, #mnav a').forEach(a => a.classList.toggle('on', a.dataset.view === VIEW));
+load().then(() => {
+  if (VIEW && VIEW !== 'inbox' && !['inbox', 'customers', 'referral', 'settings'].includes(VIEW)) renderContent();
+  if (DATA && DATA.settings && !DATA.settings.onboardingDone) openOnboarding();
+});
 </script>
 </body>
 </html>
