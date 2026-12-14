@@ -2,7 +2,7 @@
   "settings": {
     "autoApprove": false,
     "language": "en",
-    "onboardingDone": false
+    "onboardingDone": true
   },
   "customers": [
     {
@@ -44,6 +44,16 @@
       "rating": 4.3,
       "reviews": 41,
       "joined": "2026-12-08"
+    },
+    {
+      "id": "c1797257025362",
+      "name": "mettwear.com",
+      "city": "karachi",
+      "type": "Other",
+      "plan": "Free",
+      "rating": 0,
+      "reviews": 0,
+      "joined": "2026-12-14"
     }
   ],
   "reviews": [
