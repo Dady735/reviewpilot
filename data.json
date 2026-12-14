@@ -66,8 +66,9 @@
       "lang": "en",
       "text": "Doctor is good but the waiting time was 30 minutes longer than expected. Everything else was fine.",
       "time": 1797233937862,
-      "status": "pending",
-      "draft": null
+      "status": "posted",
+      "draft": null,
+      "postedAt": 1797251940777
     },
     {
       "id": "r3",
@@ -103,10 +104,17 @@
       "draft": "Thank you for your feedback Usman. We have simplified our billing and a receipt is now sent automatically by SMS."
     }
   ],
-  "posted": [],
+  "posted": [
+    {
+      "reviewId": "r2",
+      "at": 1797251940777,
+      "author": "Sana Khan",
+      "stars": 4
+    }
+  ],
   "referrals": [],
   "usage": {
-    "replies": 12,
+    "replies": 13,
     "limit": 50
   }
 }
